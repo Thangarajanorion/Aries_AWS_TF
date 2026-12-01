@@ -1,1 +1,6 @@
-aws acm describe-certificate --certificate-arn arn:aws:acm:us-east-2:387340471575:certificate/cc51c7aa-3339-4bf8-9b78-85018610da13 --region us-east-2 --profile aep-aries --query "Certificate.[DomainName,Status,NotAfter]" --output text
+set PATH=%PATH%;C:\terraform
+set AWS_PROFILE=aep-aries
+cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
+terraform init -backend-config=backend-aep.hcl -reconfigure
+terraform validate
+terraform plan -var-file=aep.tfvars -out=aep.tfplan
