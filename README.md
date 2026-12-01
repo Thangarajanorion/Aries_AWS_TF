@@ -1,11 +1,13 @@
-Saved the plan to: aep.tfplan
+ing (they take seconds):
 
-To perform exactly these actions, run the following command to apply:
-    terraform apply "aep.tfplan"
+cmd
+terraform show -no-color aep.tfplan > plan.txt
+findstr /c:"aws_db_instance" /c:"aws_rds_cluster" /c:"aws_route53_record" plan.txt
+aws_db_instance ✅ and aws_route53_record ✅ should appear
+aws_rds_cluster should not appear
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform show -no-color aep.tfplan | findstr /c:"will be updated" /c:"must be replaced"
-  # module.ecr.aws_ecr_repository.backend will be updated in-place
-  # module.ecr.aws_ecr_repository.frontend will be updated in-place
+Then apply:
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>
-
+cmd
+aws sso login --profile aep-aries
+terraform apply aep.tfplan
