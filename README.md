@@ -1,1 +1,1 @@
-manage_bucket_public_access_block = false
+c
