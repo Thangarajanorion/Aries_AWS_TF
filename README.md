@@ -1,14 +1,108 @@
-When I log in through AWS SSO, I get the AWS_Sandbox_Developers permission set in account 387340471575. The role shows as:
-arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194/s409387@corp.aepsc.com
+ARIES
+	
+ARIES Infrastructure Provisioning
+	
+AEP
+	
+In -progress
+	
+ 
+ 
+	
+01/12/2026
+	
+Call scheduled today with AEP team to discuss on the infra.
 
-It's the only role available to my ID in this account.
 
-To double-check before sending (in case it has changed):
+ARIES
+	
+AWS Bedrock Provisioning
+	
+AEP
+	
+Yet to start
+	
+ 
+ 
 
-cmd
-aws sts get-caller-identity --profile aep-aries
 
-set ROLE=AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194
-aws iam list-attached-role-policies --role-name %ROLE% --profile aep-aries --output table
-aws iam list-role-policies --role-name %ROLE% --profile aep-aries --output table
-aws iam get-role --role-name %ROLE% --profile aep-aries --query "Role.PermissionsBoundary" --output table
+ 
+	
+ 
+	
+ 
+
+
+ 
+	 	 
+	
+01/12/2026
+	
+After infra provisioning
+
+
+ARIES
+	
+ARIES Deployment
+	
+Sandeep
+	
+Yet to start
+	
+ 
+ 
+
+
+ 
+	
+ 
+	
+ 
+
+
+ 
+	 	 
+	
+01/12/2026
+	
+After infra provisioning
+
+
+ARIES
+	
+ARIES Integration – ServiceNow and Dynatrace
+	
+Sandeep/AEP
+	
+Yet to start
+	
+01/12/2026
+	
+After infra provisioning
+
+
+ARIES
+	
+ARIES Validation – Demo / POV
+	
+Sandeep
+	
+Yet to start
+	
+ 
+ 
+
+
+ 
+	
+ 
+	
+ 
+
+
+ 
+	 	 
+	
+01/12/2026
+	
+After infra provisioning
