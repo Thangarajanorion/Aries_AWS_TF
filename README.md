@@ -1,1 +1,5 @@
-Thanks, Guru. Then ARIES doesn't need its own VPC endpoints. Since its calls to AWS services will also go through on-prem, could you confirm that your firewall allows HTTPS (443) from the Esri subnets (10.203.0.0/24) to the AWS service addresses in us-east-2, for example bedrock-runtime, bedrock-agent-runtime, bedrock-agentcore, secretsmanager, kms, sts, logs, api.ecr and the ECR registry (387340471575.dkr.ecr.us-east-2.amazonaws.com), all under *.us-east-2.amazonaws.com? Or, if your network account already provides central VPC endpoints for these services, they'll be used automatically.
+nslookup secretsmanager.us-east-2.amazonaws.com
+
+nc -zv -w 5 api.ecr.us-east-2.amazonaws.com 443
+
+openssl s_client -connect bedrock-runtime.us-east-2.amazonaws.com:443 -servername bedrock-runtime.us-east-2.amazonaws.com </dev/null 2>/dev/null | grep -E "subject=|issuer=|Verify return code"
