@@ -1,10 +1,12 @@
-printf '%s\n' 'import json, boto3, urllib.request, urllib.error' 'from botocore.auth import SigV4Auth' 'from botocore.awsrequest import AWSRequest' 'url = "https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com/aep-demo-aries-kb-idx"' 'vec = {"type": "knn_vector", "dimension": 1024, "method": {"name": "hnsw", "engine": "faiss", "space_type": "l2", "parameters": {}}}' 'body = json.dumps({"settings": {"index": {"knn": True, "knn.algo_param.ef_search": 512, "number_of_shards": 2, "number_of_replicas": 0}}, "mappings": {"properties": {"embedding": vec, "text": {"type": "text"}, "metadata": {"type": "text"}}}})' 'req = AWSRequest(method="PUT", url=url, data=body, headers={"Content-Type": "application/json"})' 'SigV4Auth(boto3.Session().get_credentials(), "aoss", "us-east-2").add_auth(req)' 'r = urllib.request.Request(url, data=body.encode(), headers=dict(req.headers), method="PUT")' 'try:' '    print(urllib.request.urlopen(r, timeout=30).read().decode())' 'except urllib.error.HTTPError as e:' '    print(e.code, e.read().decode())' > create_index.py
+aws opensearchserverless get-access-policy --name aep-demo-aries-data --type data --query "accessPolicyDetail.policy[0].Principal"
+
+
+aws opensearchserverless update-access-policy --name aep-demo-aries-data --type data --policy-version $(aws opensearchserverless get-access-policy --name aep-demo-aries-data --type data --query accessPolicyDetail.policyVersion --output text) --policy '[{"Rules":[{"ResourceType":"collection","Resource":["collection/aep-demo-aries-kb"],"Permission":["aoss:CreateCollectionItems","aoss:DeleteCollectionItems","aoss:UpdateCollectionItems","aoss:DescribeCollectionItems"]},{"ResourceType":"index","Resource":["index/aep-demo-aries-kb/*"],"Permission":["aoss:CreateIndex","aoss:DeleteIndex","aoss:UpdateIndex","aoss:DescribeIndex","aoss:ReadDocument","aoss:WriteDocument"]}],"Principal":["arn:aws:iam::387340471575:role/aep-demo-aries-ecs-backend-task-role","arn:aws:iam::387340471575:role/aep-demo-aries-bedrock-kb-role","arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194/s409387@corp.aepsc.com","arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_CloudEngineer_72a5b17dc7efa95f/s350143@corp.aepsc.com"]}]'
+
+
+printf '%s\n' 'import json, hashlib, boto3, urllib.request, urllib.error' 'from botocore.auth import SigV4Auth' 'from botocore.awsrequest import AWSRequest' 'url = "https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com/aep-demo-aries-kb-idx"' 'vec = {"type": "knn_vector", "dimension": 1024, "method": {"name": "hnsw", "engine": "faiss", "space_type": "l2", "parameters": {}}}' 'body = json.dumps({"settings": {"index": {"knn": True, "knn.algo_param.ef_search": 512, "number_of_shards": 2, "number_of_replicas": 0}}, "mappings": {"properties": {"embedding": vec, "text": {"type": "text"}, "metadata": {"type": "text"}}}})' 'h = {"Content-Type": "application/json", "x-amz-content-sha256": hashlib.sha256(body.encode()).hexdigest()}' 'req = AWSRequest(method="PUT", url=url, data=body, headers=h)' 'SigV4Auth(boto3.Session().get_credentials(), "aoss", "us-east-2").add_auth(req)' 'r = urllib.request.Request(url, data=body.encode(), headers=dict(req.headers), method="PUT")' 'try:' '    print(urllib.request.urlopen(r, timeout=30).read().decode())' 'except urllib.error.HTTPError as e:' '    print(e.code, e.read().decode())' > create_index.py
 
 
 python3 -m py_compile create_index.py && echo "Script OK"
-
-
-aws sts get-caller-identity --query Arn --output text
-
 
 python3 create_index.py
