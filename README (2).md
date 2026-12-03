@@ -1,22 +1,4 @@
-:\terraform\aries-terraform-aep-pgsql\environments\dev>curl -s -o NUL -m 10 -w "%{http_code}" https://api.ecr.us-east-2.amazonaws.com/
-404
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>curl -s -o NUL -m 10 -w "%{http_code}" https://api.ecr.us-east-2.amazonaws.com/
+aws: [ERROR]: An error occurred (ValidationException) when calling the CreateAccessPolicy operation: Policy json is invalid, error: [$[0].Principal[0]: does not match the regex pattern ^arn:(?:aws|aws-cn|aws-us-gov|aws-iso|aws-iso-b|aws-iso-c|aws-iso-d|aws-iso-e):iam::\d{12}:(user|role)(/[\w+=,.@-]+)*/[\w+=,.@-]{1,64}$, $[0].Principal[0]: does not match the regex pattern ^saml/[0-9]{12}/[a-z][a-z0-9-]+/(user|group)/.{1,60}$, $[0].Principal[0]: does not match the regex pattern ^arn:(?:aws|aws-cn|aws-us-gov|aws-iso|aws-iso-b|aws-iso-c|aws-iso-d|aws-iso-e):sts::\d{12}:assumed-role/[\w+=,.@-]{1,64}/([\w+=,.@-]{2,64}|[\w+=,.@-]{0,63}\*)$, $[0].Principal[0]: does not match the regex pattern ^arn:(?:aws|aws-cn|aws-us-gov|aws-iso|aws-iso-b|aws-iso-c|aws-iso-d|aws-iso-e):iam::\d{12}:root$, $[0].Principal[0]: does not match the regex pattern ^iamidentitycenter/(sso)?ins-[a-zA-Z0-9-.]{16}/(user|group)/.{1,60}$, $[0].Principal[0]: does not match the regex pattern ^iamfederation/[0-9]{12}/(user|group)/.{1,256}$, $[0].Principal[1]: does not match the regex pattern ^iamfederation/[0-9]{12}/(user|group)/.{1,256}$, $[0].Principal[1]: does not match the regex pattern ^iamidentitycenter/(sso)?ins-[a-zA-Z0-9-.]{16}/(user|group)/.{1,60}$, $[0].Principal[1]: does not match the regex pattern ^arn:(?:aws|aws-cn|aws-us-gov|aws-iso|aws-iso-b|aws-iso-c|aws-iso-d|aws-iso-e):sts::\d{12}:assumed-role/[\w+=,.@-]{1,64}/([\w+=,.@-]{2,64}|[\w+=,.@-]{0,63}\*)$, $[0].Principal[1]: does not match the regex pattern ^saml/[0-9]{12}/[a-z][a-z0-9-]+/(user|group)/.{1,60}$, $[0].Principal[1]: does not match the regex pattern ^arn:(?:aws|aws-cn|aws-us-gov|aws-iso|aws-iso-b|aws-iso-c|aws-iso-d|aws-iso-e):iam::\d{12}:root$, $[0].Principal[1]: does not match the regex pattern ^arn:(?:aws|aws-cn|aws-us-gov|aws-iso|aws-iso-b|aws-iso-c|aws-iso-d|aws-iso-e):iam::\d{12}:(user|role)(/[\w+=,.@-]+)*/[\w+=,.@-]{1,64}$, $[0].Principal[2]: does not match the regex pattern ^saml/[0-9]{12}/[a-z][a-z0-9-]+/(user|group)/.{1,60}$, $[0].Principal[2]: does not match the regex pattern ^arn:(?:aws|aws-cn|aws-us-gov|aws-iso|aws-iso-b|aws-iso-c|aws-iso-d|aws-iso-e):iam::\d{12}:(user|role)(/[\w+=,.@-]+)*/[\w+=,.@-]{1,64}$, $[0].Principal[2]: does not match the regex pattern ^arn:(?:aws|aws-cn|aws-us-gov|aws-iso|aws-iso-b|aws-iso-c|aws-iso-d|aws-iso-e):iam::\d{12}:root$, $[0].Principal[2]: does not match the regex pattern ^iamidentitycenter/(sso)?ins-[a-zA-Z0-9-.]{16}/(user|group)/.{1,60}$, $[0].Principal[2]: does not match the regex pattern ^iamfederation/[0-9]{12}/(user|group)/.{1,256}$, $[0].Principal[2]: does not match the regex pattern ^arn:(?:aws|aws-cn|aws-us-gov|aws-iso|aws-iso-b|aws-iso-c|aws-iso-d|aws-iso-e):sts::\d{12}:assumed-role/[\w+=,.@-]{1,64}/([\w+=,.@-]{2,64}|[\w+=,.@-]{0,63}\*)$, $[0].Principal: the items in the array must be unique]
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>curl -s -o NUL -m 10 -w "%{http_code}" https://api.ecr.us-east-2.amazonaws.com/
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>for %h in (api.ecr.us-east-2.amazonaws.com 387340471575.dkr.ecr.us-east-2.amazonaws.com secretsmanager.us-east-2.amazonaws.com kms.us-east-2.amazonaws.com sts.us-east-2.amazonaws.com logs.us-east-2.amazonaws.com bedrock-runtime.us-east-2.amazonaws.com bedrock-agent-runtime.us-east-2.amazonaws.com bedrock-agentcore.us-east-2.amazonaws.com login.microsoftonline.com graph.microsoft.com) do @curl -s -o NUL -m 10 -w "%{http_code} %h\n" https://%h/
-404 api.ecr.us-east-2.amazonaws.com
-401 387340471575.dkr.ecr.us-east-2.amazonaws.com
-404 secretsmanager.us-east-2.amazonaws.com
-404 kms.us-east-2.amazonaws.com
-302 sts.us-east-2.amazonaws.com
-404 logs.us-east-2.amazonaws.com
-404 bedrock-runtime.us-east-2.amazonaws.com
-403 bedrock-agent-runtime.us-east-2.amazonaws.com
-404 bedrock-agentcore.us-east-2.amazonaws.com
-302 login.microsoftonline.com
-301 graph.microsoft.com
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>curl -v -m 10 https://bedrock-runtime.us-east-2.amazonaws.com/ 2>&1 | findstr /i "issuer"
-
-C:\terraform\aries-terraform
+~ $
+ 
