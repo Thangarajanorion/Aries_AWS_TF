@@ -1,7 +1,32 @@
-aws opensearchserverless update-access-policy --name aep-demo-aries-data --type data --policy-version $(aws opensearchserverless get-access-policy --name aep-demo-aries-data --type data --query accessPolicyDetail.policyVersion --output text) --policy '[{"Rules":[{"ResourceType":"collection","Resource":["collection/aep-demo-aries-kb"],"Permission":["aoss:CreateCollectionItems","aoss:DeleteCollectionItems","aoss:UpdateCollectionItems","aoss:DescribeCollectionItems"]},{"ResourceType":"index","Resource":["index/aep-demo-aries-kb/*"],"Permission":["aoss:CreateIndex","aoss:DeleteIndex","aoss:UpdateIndex","aoss:DescribeIndex","aoss:ReadDocument","aoss:WriteDocument"]}],"Principal":["arn:aws:iam::387340471575:role/aep-demo-aries-ecs-backend-task-role","arn:aws:iam::387340471575:role/aep-demo-aries-bedrock-kb-role","arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194/s409387@corp.aepsc.com","arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_CloudEngineer_72a5b17dc7efa95f/s350143@corp.aepsc.com"]}]'
+cat > create_index.py <<'EOF'
 
+import json, boto3, urllib.request
 
-python3 create_index.py
+from botocore.auth import SigV4Auth
 
+from botocore.awsrequest import AWSRequest
 
-python3 -c "import socket; print(socket.gethostbyname_ex('0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com'))"
+endpoint = "https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com"
+ 
+index = "aep-demo-aries-kb-idx"
+ 
+body = {
+ 
+  "settings": {"index": {"knn": True, "knn.algo_param.ef_search": 512, "number_of_shards": 2, "number_of_replicas": 0}},
+ 
+  "mappings": {"properties": {
+ 
+    "embedding": {"type": "knn_vector", "dimension": 1024,
+ 
+                  "method": {"name": "hnsw", "engine": "faiss", "space_type": "l2", "parameters": {}}},
+ 
+    "text": {"type": "text"},
+ 
+    "metadata": {"type": "text"}}}
+ 
+}
+ 
+EOF print(e.code, e.read().decode())timeout=30).read().decode())dict(req.headers), method="PUT")pplication/json"})
+
+~ $
+ 
