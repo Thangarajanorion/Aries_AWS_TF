@@ -1,0 +1,57 @@
+# ---------- Settings ----------
+export AWS_REGION=us-east-2
+P=aep-demo-aries
+COL=$P-kb
+VPC=vpc-0bee26f8fe1b724b8
+SUBNETS="subnet-0ead5c457a155d8c1 subnet-07c2722ae346deedc subnet-00b91cc1c13e3e4f9"
+
+# Role ARNs (created by the ARIES Terraform)
+BACKEND=$(aws iam get-role --role-name $P-ecs-backend-task-role --query Role.Arn --output text)
+KBROLE=$(aws iam get-role --role-name $P-bedrock-kb-role --query Role.Arn --output text)
+ENG=$(aws iam list-roles --path-prefix /aws-reserved/ --query "Roles[?contains(RoleName,'AWS_Sandbox_Developers')].Arn | [0]" --output text)
+echo "$BACKEND"; echo "$KBROLE"; echo "$ENG"
+
+Check the three ARNs printed before continuing.
+
+# ---------- 1. Encryption policy ----------
+aws opensearchserverless create-security-policy --name $P-enc --type encryption \
+  --policy "{\"Rules\":[{\"ResourceType\":\"collection\",\"Resource\":[\"collection/$COL\"]}],\"AWSOwnedKey\":true}"
+
+
+# ---------- 2. VPC endpoint (preferred, private access) ----------
+SG=$(aws ec2 create-security-group --group-name $P-aoss-vpce-sg --description "ARIES OpenSearch Serverless endpoint" \
+  --vpc-id $VPC --query GroupId --output text)
+aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 443 --cidr 10.203.0.0/24
+VPCE=$(aws opensearchserverless create-vpc-endpoint --name $P-aoss-vpce --vpc-id $VPC \
+  --subnet-ids $SUBNETS --security-group-ids $SG --query createVpcEndpointDetail.id --output text)
+echo "VPC endpoint: $VPCE"
+# wait until ACTIVE
+aws opensearchserverless batch-get-vpc-endpoint --ids $VPCE --query "vpcEndpointDetails[0].status"
+
+# ---------- 3. Network policy ----------
+# Private (with the VPC endpoint from step 2):
+aws opensearchserverless create-security-policy --name $P-net --type network \
+  --policy "[{\"Rules\":[{\"ResourceType\":\"collection\",\"Resource\":[\"collection/$COL\"]},{\"ResourceType\":\"dashboard\",\"Resource\":[\"collection/$COL\"]}],\"AllowFromPublic\":false,\"SourceVPCEs\":[\"$VPCE\"]}]"
+
+# OR public (only if step 2 wasn't possible):
+# aws opensearchserverless create-security-policy --name $P-net --type network \
+#   --policy "[{\"Rules\":[{\"ResourceType\":\"collection\",\"Resource\":[\"collection/$COL\"]},{\"ResourceType\":\"dashboard\",\"Resource\":[\"collection/$COL\"]}],\"AllowFromPublic\":true}]"
+
+# ---------- 4. Data access policy ----------
+aws opensearchserverless create-access-policy --name $P-data --type data \
+  --policy "[{\"Rules\":[{\"ResourceType\":\"collection\",\"Resource\":[\"collection/$COL\"],\"Permission\":[\"aoss:CreateCollectionItems\",\"aoss:DeleteCollectionItems\",\"aoss:UpdateCollectionItems\",\"aoss:DescribeCollectionItems\"]},{\"ResourceType\":\"index\",\"Resource\":[\"index/$COL/*\"],\"Permission\":[\"aoss:CreateIndex\",\"aoss:DeleteIndex\",\"aoss:UpdateIndex\",\"aoss:DescribeIndex\",\"aoss:ReadDocument\",\"aoss:WriteDocument\"]}],\"Principal\":[\"$BACKEND\",\"$KBROLE\",\"$ENG\"]}]"
+
+# ---------- 5. Collection ----------
+aws opensearchserverless create-collection --name $COL --type VECTORSEARCH \
+  --description "ARIES knowledge base vector search collection" \
+  --tags key=ProductName,value=ARIES key=Deployment,value=aep_demo_ecs
+# wait until ACTIVE (takes a few minutes)
+aws opensearchserverless batch-get-collection --names $COL --query "collectionDetails[0].status"
+
+# ---------- 6. Values to share with the ARIES team ----------
+aws opensearchserverless batch-get-collection --names $COL \
+  --query "collectionDetails[0].{arn:arn,endpoint:collectionEndpoint}" --output table
+echo "VPC endpoint: $VPCE"
+
+
+
