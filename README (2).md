@@ -1,5 +1,30 @@
-$ printf '%s\n' 'import json, boto3, urllib.request, urllib.error' 'from botocore.auth import SigV4Auth' 'from botocore.awsrequest import AWSRequest' 'url = "https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com/aep-demo-aries-kb-idx"' 'vec = {"type": "knn_vector", "dimension": 1024, "method": {"name": "hnsw", "engine": "faiss", "space_type": "l2", "parameters": {}}}' 'body = json.dumps({"settings": {"index": {"knn": True, "knn.algo_param.ef_search": 512, "number_of_shards": 2, "number_of_replicas": 0}}, "mappings": {"properties": {"embedding": vec, "text": {"type": "text"}, "metadata": {"type": "text"}}}})' 'req = AWSRequest(method="PUT", url=url, data=body, headers={"Content-Type": "application/json"})' 'SigV4Auth(boto3.Session().get_credentials(), "aoss", "us-east-2").add_auth(req)' 'r = urllib.request.Request(url, data=body.encode(), headers=dict(req.headers), method="PUT")' 'try:' ' print(urllib.request.urlopen(r, timeout=30).read().decode())' 'except urllib.error.HTTPError as e:' ' print(e.code, e.read().decode())' > create_index.py
-~ $ python3 -m py_compile create_index.py && echo "Script OK"
-Script OK
-~ $ python3 create_index.py
-403 {"status":403,"request-id":"0b333363-ae69-920c-ae68-8a5bd4434340","error":{"reason":"403 Forbidden","type":"Forbidden"}}
+Run it from a CloudShell VPC environment
+
+1. Create the VPC environment: in CloudShell, click Actions (top right) → Create VPC environment:
+
+Name: aries-vpc
+VPC: Esri-Sb_VPC (vpc-0bee26f8fe1b724b8)
+Subnet: esri-sb_Private_1 (subnet-0ead5c457a155d8c1)
+Security group: one that allows outbound HTTPS (the default group usually does; or the ARIES ECS backend group)
+
+A new tab opens for that environment.
+
+2. Check you're inside the VPC:
+
+bash
+hostname -I
+
+It should show a 10.203.0.x address.
+
+3. Recreate the script there: VPC environments don't share files with the normal CloudShell, so paste the printf … one-line command again, then:
+
+bash
+python3 -m py_compile create_index.py && echo "Script OK"
+python3 create_index.py
+
+4. If it still says 403, check how the name resolves inside the VPC:
+
+bash
+python3 -c "import socket; print(socket.gethostbyname_ex('0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com'))"
+
+Public addresses there mean the VPC's DNS
