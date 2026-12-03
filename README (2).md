@@ -1,1 +1,25 @@
-aws opensearchserverless create-access-policy --name aep-demo-aries-data --type data --policy '[{"Rules":[{"ResourceType":"collection","Resource":["collection/aep-demo-aries-kb"],"Permission":["aoss:CreateCollectionItems","aoss:DeleteCollectionItems","aoss:UpdateCollectionItems","aoss:DescribeCollectionItems"]},{"ResourceType":"index","Resource":["index/aep-demo-aries-kb/*"],"Permission":["aoss:CreateIndex","aoss:DeleteIndex","aoss:UpdateIndex","aoss:DescribeIndex","aoss:ReadDocument","aoss:WriteDocument"]}],"Principal":["arn:aws:iam::387340471575:role/aep-demo-aries-ecs-backend-task-role","arn:aws:iam::387340471575:role/aep-demo-aries-bedrock-kb-role","arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194/s409387@corp.aepsc.com"]}]'
+cat > create_index.py <<'EOF'
+import json, boto3, urllib.request
+from botocore.auth import SigV4Auth
+from botocore.awsrequest import AWSRequest
+
+endpoint = "https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com"
+index = "aep-demo-aries-kb-idx"
+body = {
+  "settings": {"index": {"knn": True, "knn.algo_param.ef_search": 512, "number_of_shards": 2, "number_of_replicas": 0}},
+  "mappings": {"properties": {
+    "embedding": {"type": "knn_vector", "dimension": 1024,
+                  "method": {"name": "hnsw", "engine": "faiss", "space_type": "l2", "parameters": {}}},
+    "text": {"type": "text"},
+    "metadata": {"type": "text"}}}
+}
+data = json.dumps(body)
+req = AWSRequest(method="PUT", url=f"{endpoint}/{index}", data=data, headers={"Content-Type": "application/json"})
+SigV4Auth(boto3.Session().get_credentials(), "aoss", "us-east-2").add_auth(req)
+r = urllib.request.Request(req.url, data=data.encode(), headers=dict(req.headers), method="PUT")
+try:
+    print(urllib.request.urlopen(r, timeout=30).read().decode())
+except urllib.error.HTTPError as e:
+    print(e.code, e.read().decode())
+EOF
+python3 create_index.py
