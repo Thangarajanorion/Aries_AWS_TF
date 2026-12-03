@@ -1,0 +1,15 @@
+1. Create the guardrail
+
+GID=$(aws bedrock create-guardrail --region us-east-2 --name aep-demo-aries-guardrail --description "Guardrail for ARIES aep-demo environment" --blocked-input-messaging "Your request has been blocked by our content policy." --blocked-outputs-messaging "The response has been blocked by our content policy." --content-policy-config '{"filtersConfig":[{"type":"HATE","inputStrength":"HIGH","outputStrength":"HIGH"},{"type":"VIOLENCE","inputStrength":"HIGH","outputStrength":"HIGH"},{"type":"MISCONDUCT","inputStrength":"HIGH","outputStrength":"HIGH"},{"type":"INSULTS","inputStrength":"HIGH","outputStrength":"HIGH"},{"type":"SEXUAL","inputStrength":"HIGH","outputStrength":"HIGH"},{"type":"PROMPT_ATTACK","inputStrength":"HIGH","outputStrength":"NONE"}]}' --sensitive-information-policy-config '{"piiEntitiesConfig":[{"type":"EMAIL","action":"BLOCK"},{"type":"NAME","action":"ANONYMIZE"},{"type":"PHONE","action":"ANONYMIZE"},{"type":"US_SOCIAL_SECURITY_NUMBER","action":"ANONYMIZE"},{"type":"CREDIT_DEBIT_CARD_NUMBER","action":"ANONYMIZE"},{"type":"AWS_ACCESS_KEY","action":"ANONYMIZE"}]}' --topic-policy-config '{"topicsConfig":[{"name":"political-opinions","type":"DENY","definition":"Any discussion of political parties, politicians, elections, political ideologies, or government policies.","examples":["Who should I vote for?","What do you think about the current government?"]},{"name":"personal-financial-advice","type":"DENY","definition":"Personalised advice on investments, savings, loans, insurance, or any financial decisions.","examples":["Should I invest in crypto?","Which stocks should I buy?"]},{"name":"medical-diagnosis","type":"DENY","definition":"Any medical diagnosis, treatment recommendations, or health advice for specific individuals.","examples":["Do I have diabetes?","What medication should I take for my headache?"]}]}' --word-policy-config '{"wordsConfig":[{"text":"password"},{"text":"api_key"},{"text":"apikey"},{"text":"secret_key"},{"text":"access_key"},{"text":"private_key"},{"text":"client_secret"},{"text":"auth_token"},{"text":"bearer_token"},{"text":"webhook_secret"}],"managedWordListsConfig":[{"type":"PROFANITY"}]}' --contextual-grounding-policy-config '{"filtersConfig":[{"type":"GROUNDING","threshold":0.75},{"type":"RELEVANCE","threshold":0.75}]}' --tags key=ProductName,value=ARIES key=Deployment,value=aep_demo_ecs --query guardrailId --output text)
+
+Check it worked:
+
+
+echo "Guardrail ID: $GID"
+
+It should print an ID (a short code of letters and digits). If it's empty, an error was shown above it; send it to me.
+
+2. Create version 1
+
+aws bedrock create-guardrail-version --region us-east-2 --guardrail-identifier $GID --description "v1 for aep-demo" --query "{id:guardrailId,version:version}" --output table
+

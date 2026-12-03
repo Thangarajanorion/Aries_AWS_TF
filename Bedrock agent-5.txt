@@ -1,0 +1,32 @@
+The guardrail ID (if the tab was closed, this restores it):
+
+GID=${GID:-$(aws bedrock list-guardrails --region us-east-2 --query "guardrails[?name=='aep-demo-aries-guardrail'].id" --output text)}; echo "Guardrail: $GID"
+
+The exact Claude Sonnet inference profile ID (must exist in your account):
+
+aws bedrock list-inference-profiles --region us-east-2 --query "inferenceProfileSummaries[?contains(inferenceProfileId,'claude-sonnet')].[inferenceProfileId,status]" --output table
+
+Create the agent
+
+AID=$(aws bedrock-agent create-agent --region us-east-2 --agent-name aep-demo-aries-agent --agent-resource-role-arn arn:aws:iam::387340471575:role/aep-demo-aries-bedrock-agent-role --foundation-model us.anthropic.claude-sonnet-4-6 --instruction "You are a helpful assistant. Answer questions using the knowledge base." --idle-session-ttl-in-seconds 600 --description "Bedrock Agent for aries aep-demo" --guardrail-configuration guardrailIdentifier=$GID,guardrailVersion=1 --tags ProductName=ARIES,Deployment=aep_demo_ecs --query agent.agentId --output text); echo "Agent ID: $AID"
+
+Check its status (repeat until it shows NOT_PREPARED, usually a few seconds):
+
+
+aws bedrock-agent get-agent --region us-east-2 --agent-id $AID --query agent.agentStatus --output text
+
+2. Prepare the agent
+
+aws bedrock-agent prepare-agent --region us-east-2 --agent-id $AID --query agentStatus --output text
+
+Then check again until it shows PREPARED:
+
+aws bedrock-agent get-agent --region us-east-2 --agent-id $AID --query agent.agentStatus --output text
+
+3. Create the alias
+
+ALIAS=$(aws bedrock-agent create-agent-alias --region us-east-2 --agent-id $AID --agent-alias-name aep-demo-alias --query agentAlias.agentAliasId --output text); echo "Alias ID: $ALIAS"
+
+Check it becomes PREPARED:
+
+aws bedrock-agent get-agent-alias --region us-east-2 --agent-id $AID --agent-alias-id $ALIAS --query agentAlias.agentAliasStatus --output text

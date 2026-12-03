@@ -1,0 +1,43 @@
+Here's section 7, the AgentCore Gateway, as CloudShell commands (one line each).
+
+0. Check the prerequisites (created by your Terraform)
+
+aws iam get-role --role-name aep-demo-aries-agentcore-gateway-role --query Role.Arn --output text
+aws lambda get-function --region us-east-2 --function-name aep-demo-aries-incident-tools --query Configuration.FunctionArn --output text
+aws s3 ls s3://aep-demo-aries-incidents-bucket/gateway-tools/incident-tools.json
+
+All three should print something (the role ARN, the Lambda ARN, and the schema file). If one is missing, send me which one before continuing.
+
+Check the gateway role can call the Lambda and read the schema:
+
+
+aws iam get-role-policy --role-name aep-demo-aries-agentcore-gateway-role --policy-name agentcore-gateway-targets --query PolicyDocument --output json
+
+It should mention lambda:InvokeFunction (on the incident-tools Lambda) and s3:GetObject (on the schema file). If it says NoSuchEntity, tell me, and I'll give you the command to add it.
+
+1. Create the gateway
+
+GW=$(aws bedrock-agentcore-control create-gateway --region us-east-2 --name aep-demo-aries-gateway --description "ARIES tools gateway (aep-demo)" --role-arn arn:aws:iam::387340471575:role/aep-demo-aries-agentcore-gateway-role --protocol-type MCP --authorizer-type AWS_IAM --tags ProductName=ARIES,Deployment=aep_demo_ecs --query gatewayId --output text); echo "Gateway ID: $GW"
+
+Check its status (repeat until READY):
+
+
+aws bedrock-agentcore-control get-gateway --region us-east-2 --gateway-identifier $GW --query "{status:status,url:gatewayUrl,arn:gatewayArn}" --output table
+
+Note the gateway URL and ARN from this output.
+
+2. Add the incident-tools target
+
+aws bedrock-agentcore-control create-gateway-target --region us-east-2 --gateway-identifier $GW --name incident-tools --description "Look up approved ARIES incidents" --target-configuration '{"mcp":{"lambda":{"lambdaArn":"arn:aws:lambda:us-east-2:387340471575:function:aep-demo-aries-incident-tools","toolSchema":{"s3":{"uri":"s3://aep-demo-aries-incidents-bucket/gateway-tools/incident-tools.json"}}}}}' --credential-provider-configurations '[{"credentialProviderType":"GATEWAY_IAM_ROLE"}]' --query "{id:targetId,status:status}" --output table
+
+Check the target (until READY):
+
+
+aws bedrock-agentcore-control list-gateway-targets --region us-east-2 --gateway-identifier $GW --query "items[].{name:name,status:status}" --output table
+3. Allow the ARIES backend to call the gateway
+
+(Normally done by your Terraform, which couldn't, since the gateway didn't exist.)
+
+
+GWARN=$(aws bedrock-agentcore-control get-gateway --region us-east-2 --gateway-identifier $GW --query gatewayArn --output text); aws iam put-role-policy --role-name aep-demo-aries-ecs-backend-task-role --policy-name invoke-agentcore-gateway --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"bedrock-agentcore:InvokeGateway\",\"Resource\":\"$GWARN\"}]}" && echo "Policy added"
+Save these for ARIES
