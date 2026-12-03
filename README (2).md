@@ -1,2 +1,8 @@
-$ python3 create_index.py
-403 {"status":403,"request-id":"118a07dc-b1e1-9f42-ad2e-e11b1731485d","error":{"reason":"403 Forbidden","type":"Forbidden"}}
+aws sts get-caller-identity --query Arn --output text
+
+nslookup 0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com
+
+aws opensearchserverless get-security-policy --name aep-demo-aries-net --type network --query "securityPolicyDetail.policy"
+
+
+aws opensearchserverless update-security-policy --name aep-demo-aries-net --type network --policy-version $(aws opensearchserverless get-security-policy --name aep-demo-aries-net --type network --query securityPolicyDetail.policyVersion --output text) --policy '[{"Rules":[{"ResourceType":"collection","Resource":["collection/aep-demo-aries-kb"]},{"ResourceType":"dashboard","Resource":["collection/aep-demo-aries-kb"]}],"AllowFromPublic":true}]'
