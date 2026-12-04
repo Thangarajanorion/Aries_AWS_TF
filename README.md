@@ -1,1 +1,1 @@
-c
+these emails are on titan embed AI needs AEPs approval is required.  As of now there are 3 services are pending permission issue., Guru is helping me and he is creating those services using his credentials. Due to this completion of this activity may delayed.
