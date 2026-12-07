@@ -1,3 +1,7 @@
+C:\Users\s409387>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].[runningCount,desiredCount]" --output text
+0       1
+
+
 C:\Users\s409387>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[0].events[0:5].[createdAt,message]" --output text
 2026-12-07T23:39:16.787000+05:30        (service aep-demo-aries-backend) was unable to place a task. Reason: ResourceInitializationError: unable to pull secrets or registry auth: execution resource retrieval failed: unable to retrieve secret from asm: service call has been retried 1 time(s): invalid character 'j' looking for beginning of value.
 2026-12-07T23:38:48.605000+05:30        (service aep-demo-aries-backend) has started 1 tasks: (task 10018efbbcfd48d4b09f781b10494d40).
