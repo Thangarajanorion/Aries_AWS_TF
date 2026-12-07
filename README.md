@@ -1,1 +1,1 @@
-while true; do s=$(aws bedrock-agentcore-control list-gateway-targets --region us-east-2 --gateway-identifier $GW --query "items[0].status" --output text); echo "$(date +%T) $s"; [ "$s" != "CREATING" ] && break; sleep 20; done
+aws bedrock-agentcore-control get-gateway --region us-east-2 --gateway-identifier $GW --query "{id:gatewayId,status:status,url:gatewayUrl,arn:gatewayArn}" --output table
