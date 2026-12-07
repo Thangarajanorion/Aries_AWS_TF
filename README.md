@@ -1,39 +1,48 @@
-Plan: 22 to add, 45 to change, 0 to destroy.
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>findstr /c:"will be updated" plan.txt
+  # module.agentcore_gateway.aws_cloudwatch_log_delivery_destination.gateway[0] will be updated in-place
+  # module.agentcore_gateway.aws_cloudwatch_log_group.gateway[0] will be updated in-place
+  # module.agentcore_gateway.aws_iam_role.gateway will be updated in-place
+  # module.alb.aws_lb.this will be updated in-place
+  # module.alb.aws_lb_listener.https will be updated in-place
+  # module.alb.aws_lb_listener_rule.backend_chat_rule will be updated in-place
+  # module.alb.aws_lb_listener_rule.backend_rule will be updated in-place
+  # module.alb.aws_lb_listener_rule.frontend_rule will be updated in-place
+  # module.alb.aws_lb_target_group.backend will be updated in-place
+  # module.alb.aws_lb_target_group.frontend will be updated in-place
+  # module.ecr.aws_ecr_repository.backend will be updated in-place
+  # module.ecr.aws_ecr_repository.frontend will be updated in-place
+  # module.gateway_tools.aws_cloudwatch_log_group.lambda will be updated in-place
+  # module.gateway_tools.aws_iam_role.lambda will be updated in-place
+  # module.gateway_tools.aws_lambda_function.this will be updated in-place
+  # module.gateway_tools.aws_s3_object.tool_schema will be updated in-place
+  # module.iam.aws_iam_policy.aoss_access_policy will be updated in-place
+  # module.iam.aws_iam_policy.opensearch_access_policy will be updated in-place
+  # module.iam.aws_iam_policy.s3_access_policy will be updated in-place
+  # module.iam.aws_iam_role.bedrock_agent_role will be updated in-place
+  # module.iam.aws_iam_role.bedrock_kb_role will be updated in-place
+  # module.iam.aws_iam_role.ecs_backend_task_role will be updated in-place
+  # module.iam.aws_iam_role.ecs_execution_role will be updated in-place
+  # module.iam.aws_iam_role.ecs_frontend_task_role will be updated in-place
+  # module.osi_scheduler.aws_cloudwatch_log_group.lambda will be updated in-place
+  # module.osi_scheduler.aws_cloudwatch_metric_alarm.errors will be updated in-place
+  # module.osi_scheduler.aws_iam_role.lambda will be updated in-place
+  # module.osi_scheduler.aws_iam_role.scheduler will be updated in-place
+  # module.osi_scheduler.aws_lambda_function.this will be updated in-place
+  # module.rds.aws_db_instance.this will be updated in-place
+  # module.rds.aws_db_subnet_group.this will be updated in-place
+  # module.rds.aws_security_group.db will be updated in-place
+  # module.rds.aws_vpc_security_group_ingress_rule.postgres["ecs_backend"] will be updated in-place
+  # module.rds.aws_vpc_security_group_ingress_rule.postgres["ecs_frontend"] will be updated in-place
+  # module.s3.aws_s3_bucket.incidents will be updated in-place
+  # module.s3.aws_s3_bucket.knowledge will be updated in-place
+  # module.secrets.aws_secretsmanager_secret.backend will be updated in-place
+  # module.secrets.aws_secretsmanager_secret.oidc will be updated in-place
+  # module.secrets.aws_secretsmanager_secret.opensearch will be updated in-place
+  # module.security_groups.aws_security_group.alb will be updated in-place
+  # module.security_groups.aws_security_group.ecs_backend will be updated in-place
+  # module.security_groups.aws_security_group.ecs_frontend will be updated in-place
+  # module.vpc_endpoints.aws_security_group.endpoints will be updated in-place
+  # module.vpc_endpoints.aws_vpc_security_group_ingress_rule.https["ecs_backend"] will be updated in-place
+  # module.vpc_endpoints.aws_vpc_security_group_ingress_rule.https["ecs_frontend"] will be updated in-place
 
-Changes to Outputs:
-  + agentcore_gateway_url        = "https://aep-demo-aries-gateway-huy6rdqygn.gateway.bedrock-agentcore.us-east-2.amazonaws.com/mcp"
-  + app_fqdn                     = (known after apply)
-  + bedrock_guardrail_id         = "xbfqacxps4mk"
-  + bedrock_guardrail_version    = "1"
-  ~ bedrock_kb_id                = "" -> "JPAYT4GPBD"
-  + bedrock_kb_role_arn          = "arn:aws:iam::387340471575:role/aep-demo-aries-bedrock-kb-role"
-  + ecs_backend_task_role_arn    = "arn:aws:iam::387340471575:role/aep-demo-aries-ecs-backend-task-role"
-  + incident_tools_lambda_arn    = "arn:aws:lambda:us-east-2:387340471575:function:aep-demo-aries-incident-tools"
-  + incident_tools_schema_s3_uri = "s3://aep-demo-aries-incidents-bucket/gateway-tools/incident-tools.json"
-  + opensearch_endpoint          = "https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com"
-  + retention_lambda_role_arn    = (known after apply)
-
-───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-Saved the plan to: aep.tfplan
-
-To perform exactly these actions, run the following command to apply:
-    terraform apply "aep.tfplan"
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform show -no-color aep.tfplan > plan.txt
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>findstr /c:"will be destroyed" /c:"must be replaced" plan.txt
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>findstr /c:"aws_opensearchserverless" /c:"aws_bedrockagent_agent" /c:"aws_bedrock_guardrail" /c:"aws_bedrockagentcore_gateway" plan.txt
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>findstr /c:"aws_ecs_service" /c:"aws_ecs_cluster" /c:"aws_route53_record" plan.txt
-  # aws_route53_record.app will be created
-  + resource "aws_route53_record" "app" {
-  # module.ecs.aws_ecs_cluster.this will be created
-  + resource "aws_ecs_cluster" "this" {
-  # module.ecs.aws_ecs_service.backend will be created
-  + resource "aws_ecs_service" "backend" {
-  # module.ecs.aws_ecs_service.frontend will be created
-  + resource "aws_ecs_service" "frontend" {
-
-C:\terraform\aries-terraform-aep-pgsql
+C:\terraform\aries-terraform-aep-pgsql\env
