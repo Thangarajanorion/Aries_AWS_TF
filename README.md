@@ -1,22 +1,7 @@
-rt of the file without showing the values:
+C:\Users\s409387> aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[0].events[0:3].[createdAt,message]" --output text
+2026-12-07T23:52:32.814000+05:30        (service aep-demo-aries-backend) has started 1 tasks: (task a535eae9defd4ff9acc6ee16af423d89).
+2026-12-07T23:51:30.250000+05:30        (service aep-demo-aries-backend, taskSet ecs-svc/3093892617891670536) has begun draining connections on 1 tasks.
+2026-12-07T23:51:30.246000+05:30        (service aep-demo-aries-backend) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-2:387340471575:targetgroup/aep-demo-aries-backend-tg/bf52598f6de4c46b)
 
-cmd
-findstr /n /b /c:"{" backend-secrets.json
 
-It should print 1:{ (line 1 starts with {). If it prints nothing, line 1 still isn't {.
-
-4. Upload again, delete, and restart:
-
-cmd
-aws secretsmanager put-secret-value --region us-east-2 --secret-id aep-demo-aries-backend-secrets --secret-string file://backend-secrets.json
-cmd
-del backend-secrets.json
-cmd
-aws ecs update-service --region us-east-2 --cluster aep-demo-aries-cluster --service aep-demo-aries-backend --force-new-deployment --query "service.serviceName" --output text
-
-5. After 2–3 minutes, check the events again:
-
-cmd
-aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[0].events[0:3].[createdAt,message]" --output text
-
-Exp
+C:\Users\s409387>
