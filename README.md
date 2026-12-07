@@ -69,4 +69,7 @@ aws bedrock-agent start-ingestion-job --region us-east-2 --knowledge-base-id JPA
 The OpenSearch Ingestion pipelines (aep-demo-aries-incidents, aep-demo-aries-knowledge): configuration from the dev team, created by Guru
 The first sign-in test: open https://aries.cloud.aep.com from the AEP network, and sign in with the App.Admin test user
 
-The one blocker before any of this is step 1 (the Terraform change). If you'd like, upload your current code folder as a zip (like before), an
+terraform show -no-color aep.tfplan > plan.txt
+findstr /c:"will be destroyed" /c:"must be replaced" plan.txt
+findstr /c:"aws_ecs_service" /c:"aws_ecs_cluster" /c:"aws_route53_record" plan.txt
+findstr /c:"aws_opensearchserverless" /c:"aws_bedrockagent_agent" /c:"aws_bedrockagent_knowledge_base" /c:"aws_bedrock_guardrail" /c:"aws_bedrockagentcore_gateway" plan.txt
