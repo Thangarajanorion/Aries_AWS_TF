@@ -1,19 +1,14 @@
-\terraform\aries-terraform-aep-pgsql\environments\dev>terraform state list | findstr /c:"aws_ecs" /c:"aws_route53_record"
-aws_route53_record.app
+ted", and on the next apply it would delete and recreate it (and fail at the same step again). Prevent that:
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws route53 list-resource-record-sets --hosted-zone-id Z07331021PJL72XPRQ45K --query "ResourceRecordSets[?Name=='aries.cloud.aep.com.']" --output table
---------------------------------------------------------------------------------------------------
-|                                     ListResourceRecordSets                                     |
-+----------------------+-------------------------------------------------------------------------+
-|  Name                |  aries.cloud.aep.com.                                                   |
-|  Type                |  A                                                                      |
-+----------------------+-------------------------------------------------------------------------+
-||                                          AliasTarget                                         ||
-|+-----------------------+----------------------------------------------------------------------+|
-||  DNSName              |  internal-aep-demo-aries-alb-386754273.us-east-2.elb.amazonaws.com.  ||
-||  EvaluateTargetHealth |  True                                                                ||
-||  HostedZoneId         |  Z3AADJGX6KTTL2                                                      ||
-|+-----------------------+----------------------------------------------------------------------+|
+cmd
+terraform untaint aws_route53_record.app
 
+2. ECS was NOT created ❌ (no aws_ecs resources in the state). It wasn't refused on its own: Terraform skips anything that depends on a resource that failed. Here, ECS waits for the IAM policy update (error 2) and/or the retention Lambda (error 3).
 
-C:\terraform\aries-terraform-
+See exactly what's still pending
+cmd
+terraform plan -var-file=aep.tfvars -out=aep.tfplan
+terraform show -no-color aep.tfplan > plan.txt
+findstr /c:"will be created" /c:"will be updated" /c:"must be replaced" plan.txt
+
+Expected: the ECS resources and the retenti
