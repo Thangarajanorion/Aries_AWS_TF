@@ -1,1 +1,12 @@
-Using the Titan Embeddings model requires AEP's approval, which is still pending. Three services are also pending because of permission restrictions in the AEP account; Guru (AEP) is helping by creating them with his own credentials, but this may delay completion. It would help if the Titan approval could be followed up with AEP at a higher level, so we can complete the setup without further delay.
+Test the models (1 minute)
+
+Claude Sonnet 4.6:
+
+bash
+aws bedrock-runtime converse --region us-east-2 --model-id us.anthropic.claude-sonnet-4-6 --messages '[{"role":"user","content":[{"text":"Reply with the single word OK."}]}]' --query "output.message.content[0].text" --output text
+
+Titan Embeddings V2 (this decides whether the knowledge base can be created today):
+
+bash
+aws bedrock-runtime invoke-model --region us-east-2 --model-id amazon.titan-embed-text-v2:0 --body '{"inputText":"hello ARIES"}' --cli-binary-format raw-in-base64-out titan.json && python3 -c "import json; print('Embedding dimension:', len(json.load(open('titan.json'))['embedding']))"
+Embe
