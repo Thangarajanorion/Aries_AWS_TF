@@ -1,30 +1,28 @@
-ow you're in the correct folder, and both checks confirm the updated files are here ✅ (the new variables in variables.tf, and your values in aep.tfvars).
-
-Two quick housekeeping steps for the old folder (so its stale plan can never be applied by mistake):
+because this is a new cmd window, so the PATH settings are gone. Set them again (Terraform's terraform.exe is in C:\terraform):
 
 cmd
-del C:\terraform\aries-terraform-aep\aries-terraform-aep\environments\dev\aep.tfplan
-cd C:\terraform
-ren aries-terraform-aep aries-terraform-aep_OLD-do-not-use
+set PATH=C:\Users\s409387\AppData\Local\Programs\Amazon\AWSCLIV2;%PATH%;C:\terraform
+set AWS_PROFILE=aep-aries
+terraform -version
+
+It should show Terraform v1.17.2. Then continue in the same window:
+
+cmd
+cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
+terraform init -backend-config=backend-aep.hcl -reconfigure
+
+If terraform -version still isn't recognised, check where terraform.exe is:
+
+cmd
+dir C:\terraform\terraform.exe
+
+If it's not there, it may be in the extracted folder; then use set PATH=%PATH%;C:\terraform\terraform_1.17.2_windows_amd64 instead.
+
+To avoid this every time: create C:\terraform\env.cmd in Notepad with:
+
+cmd
+set PATH=C:\Users\s409387\AppData\Local\Programs\Amazon\AWSCLIV2;%PATH%;C:\terraform
+set AWS_PROFILE=aep-aries
 cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
 
-Now initialise, validate and plan here:
-
-cmd
-terraform init -backend-config=backend-aep.hcl -reconfigure
-terraform validate
-terraform plan -var-file=aep.tfvars -out=aep.tfplan
-
-Then the three checks:
-
-cmd
-terraform show -no-color aep.tfplan > plan.txt
-findstr /c:"will be destroyed" /c:"must be replaced" plan.txt
-findstr /c:"aws_opensearchserverless" /c:"aws_bedrockagent_agent" /c:"aws_bedrock_guardrail" /c:"aws_bedrockagentcore_gateway" plan.txt
-findstr /c:"aws_ecs_service" /c:"aws_ecs_cluster" /c:"aws_route53_record" plan.txt
-Check	Expected
-Destroyed / replaced	Nothing
-The manual services	Nothing
-ECS and DNS	The ECS cluster and services, and the Route 53 record will be created
-
-Send me the results and the Plan: … to add, … to change, … to destroy line before applying.
+Then, in every new window, just type C:\terraform\env.cmd, and you're ready in the right folder.
