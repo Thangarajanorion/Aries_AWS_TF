@@ -1,15 +1,35 @@
-C:\Users\s409387>set AWS_PROFILE=aep-aries
+the quotes):
 
-C:\Users\s409387>aws sts get-caller-identity
-{
-    "UserId": "AROAVUL2KRUL2GVZMJXS2:s409387@corp.aepsc.com",
-    "Account": "387340471575",
-    "Arn": "arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194/s409387@corp.aepsc.com"
-}
+cmd
+aws secretsmanager get-secret-value --region us-east-2 --secret-id "arn:aws:secretsmanager:us-east-2:387340471575:secret:rds!db-e25937a3-6892-4e10-9ad1-4f991acd832d-12uVmY" --query SecretString --output text
+
+It shows {"username":"dbadmin","password":"…"}. Don't paste the password here or anywhere else.
+
+Then, in backend-secrets.json (Notepad), the two database lines become:
+
+json
+"DB_URL": "postgresql://dbadmin:<PASSWORD>@aep-demo-aries-db.casy8urznjvo.us-east-2.rds.amazonaws.com:5432/appdb",
+"DB_URL_ASYNC": "postgresql+asyncpg://dbadmin:<PASSWORD>@aep-demo-aries-db.casy8urznjvo.us-east-2.rds.amazonaws.com:5432/appdb",
+
+Replace
 
 
-C:\Users\s409387>aws rds describe-db-instances --region us-east-2 --query "DBInstances[?starts_with(DBInstanceIdentifier,'aep-demo-aries')].[Endpoint.Address,MasterUserSecret.SecretArn]" --output text
-aep-demo-aries-db.casy8urznjvo.us-east-2.rds.amazonaws.com      arn:aws:secretsmanager:us-east-2:387340471575:secret:rds!db-e25937a3-6892-4e10-9ad1-4f991acd832d-12uVmY
+upload, delete the file, and restart the backend:
 
+cmd
+aws secretsmanager put-secret-value --region us-east-2 --secret-id aep-demo-aries-backend-secrets --secret-string file://backend-secrets.json
+cmd
+del backend-secrets.json
+cmd
+aws ecs update-service --region us-east-2 --cluster aep-demo-aries-cluster --service aep-demo-aries-backend --force-new-deployment --query "service.serviceName" --output text
 
-C:\Users\s409387>
+Then clear the screen (cls), since the password is visible in the window.
+
+After 2–3 minutes, check:
+
+cmd
+aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].[runningCount,desiredCount]" --output text
+cmd
+aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 10m
+
+The logs now show what the backend does at start-up. Send me any error lines (without password
