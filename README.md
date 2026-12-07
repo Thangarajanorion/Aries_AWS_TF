@@ -1,15 +1,12 @@
-To perform exactly these actions, run the following command to apply:
-    terraform apply "ecs.tfplan"
+pply it:
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform show -no-color ecs.tfplan | findstr /c:"will be created" /c:"will be updated" /c:"must be replaced" /c:"will be destroyed"
-  # module.ecs.aws_cloudwatch_log_group.backend will be created
-  # module.ecs.aws_cloudwatch_log_group.frontend will be created
-  # module.ecs.aws_ecs_cluster.this will be created
-  # module.ecs.aws_ecs_service.backend will be created
-  # module.ecs.aws_ecs_service.frontend will be created
-  # module.ecs.aws_ecs_task_definition.backend will be created
-  # module.ecs.aws_ecs_task_definition.frontend will be created
-  # module.s3.aws_s3_bucket.incidents will be updated in-place
-  # module.s3.aws_s3_bucket.knowledge will be updated in-place
+cmd
+terraform apply ecs.tfplan
 
-C:\terraform\aries-terraform-aep-pgsql\environm
+It takes a few minutes (ECS waits for the services to start). Then check the services:
+
+cmd
+aws ecs list-services --region us-east-2 --cluster aep-demo-aries-cluster --output table
+aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend aep-demo-aries-frontend --query "services[].[serviceName,status,runningCount,desiredCount]" --output table
+
+(If t
