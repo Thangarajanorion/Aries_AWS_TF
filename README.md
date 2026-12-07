@@ -1,51 +1,33 @@
-Saved the plan to: aep.tfplan
+What to do now
 
-To perform exactly these actions, run the following command to apply:
-    terraform apply "aep.tfplan"
+1. Delete this plan, so it can't be applied by mistake:
 
-C:\terraform\aries-terraform-aep\aries-terraform-aep\environments\dev>terraform show -no-color aep.tfplan > plan.txt
+cmd
+del aep.tfplan plan.txt
 
-C:\terraform\aries-terraform-aep\aries-terraform-aep\environments\dev>findstr /c:"will be destroyed" /c:"must be replaced" plan.txt
-  # module.rds.aws_db_instance.this will be destroyed
-  # module.rds.aws_db_subnet_group.this will be destroyed
-  # module.rds.aws_security_group.db will be destroyed
-  # module.rds.aws_vpc_security_group_ingress_rule.postgres["ecs_backend"] will be destroyed
-  # module.rds.aws_vpc_security_group_ingress_rule.postgres["ecs_frontend"] will be destroyed
+2. Rename the old folder, so this can't happen again:
 
-C:\terraform\aries-terraform-aep\aries-terraform-aep\environments\dev>findstr /c:"aws_ecs_service" /c:"aws_ecs_cluster" /c:"aws_route53_record" plan.txt
-  # aws_route53_record.app will be created
-  + resource "aws_route53_record" "app" {
-  # module.ecs.aws_ecs_cluster.this will be created
-  + resource "aws_ecs_cluster" "this" {
-  # module.ecs.aws_ecs_service.backend will be created
-  + resource "aws_ecs_service" "backend" {
-  # module.ecs.aws_ecs_service.frontend will be created
-  + resource "aws_ecs_service" "frontend" {
+cmd
+cd C:\terraform
+ren aries-terraform-aep aries-terraform-aep_OLD-do-not-use
 
-C:\terraform\aries-terraform-aep\aries-terraform-aep\environments\dev>findstr /c:"aws_opensearchserverless" /c:"aws_bedrockagent_agent" /c:"aws_bedrockagent_knowledge_base" /c:"aws_bedrock_guardrail" /c:"aws_bedrockagentcore_gateway" plan.txt
-  # module.agentcore_gateway.aws_bedrockagentcore_gateway.this will be created
-  + resource "aws_bedrockagentcore_gateway" "this" {
-  # module.agentcore_gateway.aws_bedrockagentcore_gateway_target.lambda["incident-tools"] will be created
-  + resource "aws_bedrockagentcore_gateway_target" "lambda" {
-  # module.bedrock.aws_bedrock_guardrail.this will be created
-  + resource "aws_bedrock_guardrail" "this" {
-  # module.bedrock.aws_bedrock_guardrail_version.this will be created
-  + resource "aws_bedrock_guardrail_version" "this" {
-  # module.bedrock.aws_bedrockagent_agent.this will be created
-  + resource "aws_bedrockagent_agent" "this" {
-  # module.bedrock.aws_bedrockagent_agent_alias.this will be created
-  + resource "aws_bedrockagent_agent_alias" "this" {
-  # module.opensearch.aws_opensearchserverless_access_policy.data will be created
-  + resource "aws_opensearchserverless_access_policy" "data" {
-  # module.opensearch.aws_opensearchserverless_collection.kb will be created
-  + resource "aws_opensearchserverless_collection" "kb" {
-  # module.opensearch.aws_opensearchserverless_security_policy.encryption will be created
-  + resource "aws_opensearchserverless_security_policy" "encryption" {
-  # module.opensearch.aws_opensearchserverless_security_policy.network will be created
-  + resource "aws_opensearchserverless_security_policy" "network" {
-  # module.opensearch.aws_opensearchserverless_vpc_endpoint.this will be created
-  + resource "aws_opensearchserverless_vpc_endpoint" "this" {
-  # module.retention.aws_opensearchserverless_access_policy.retention will be created
-  + resource "aws_opensearchserverless_access_policy" "retention" {
+3. Go to the correct folder, and check the updated files are there:
 
-C:\terraform\aries-terraform-a
+cmd
+cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
+findstr /n "create_opensearch existing_knowledge_base_id route53_zone_id" variables.tf
+findstr /n "create_opensearch existing_knowledge_base_id" aep.tfvars
+
+Both should print matching lines. If they print nothing, the updated files went into the old folder: copy them into this one (keeping the same subfolders), and run the checks again.
+
+4. Initialise, validate and plan in the correct folder:
+
+cmd
+terraform init -backend-config=backend-aep.hcl -reconfigure
+terraform validate
+terraform plan -var-file=aep.tfvars -out=aep.tfplan
+terraform show -no-color aep.tfplan > plan.txt
+findstr /c:"will be destroyed" /c:"must be replaced" plan.txt
+findstr /c:"aws_opensearchserverless" /c:"aws_bedrockagent_agent" /c:"aws_bedrock_guardrail" /c:"aws_bedrockagentcore_gateway" plan.txt
+
+Both findstr commands must print nothing: no destroy or replace, and none of the manual services. Then send me the pla
