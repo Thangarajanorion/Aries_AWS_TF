@@ -36,4 +36,19 @@ Expected: the ECS resources "will be created", and no aoss policy update, "must 
 cmd
 terraform apply ecs.tfplan
 
-Also noticed in this file: line 22 attaches the AWS-managed AmazonECSTaskExecutionRolePolicy, the sam
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform untaint aws_route53_record.app
+Resource instance aws_route53_record.app has been successfully untainted.
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform validate
+Success! The configuration is valid.
+
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform untaint aws_route53_record.app
+╷
+│ Error: Resource instance is not tainted
+│
+│ Resource instance aws_route53_record.app is not currently tainted, and so it cannot be untainted.
+╵
+
+
+C:\terraform\aries-terraform-aep-pgsql\enviro
