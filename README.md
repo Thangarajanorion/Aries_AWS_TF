@@ -1,26 +1,16 @@
-C:\Users\s409387>aws secretsmanager put-secret-value --region us-east-2 --secret-id aep-demo-aries-backend-secrets --secret-string file://backend-secrets.json
-{
-    "ARN": "arn:aws:secretsmanager:us-east-2:387340471575:secret:aep-demo-aries-backend-secrets-YsKZkD",
-    "Name": "aep-demo-aries-backend-secrets",
-    "VersionId": "60fc060c-2af6-4624-a264-8c9f48aec9c2",
-    "VersionStages": [
-        "AWSCURRENT"
-    ]
-}
+(what ECS has been doing):
 
+cmd
+aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[0].events[0:5].[createdAt,message]" --output text
 
-C:\Users\s409387>aws ecs update-service --region us-east-2 --cluster aep-demo-aries-cluster --service aep-demo-aries-backend --force-new-deployment --query "service.serviceName" --output text
-aep-demo-aries-backend
+2. The newest stopped task's reason (one command, no task ID to copy):
 
+cmd
+for /f %t in ('aws ecs list-tasks --region us-east-2 --cluster aep-demo-aries-cluster --service-name aep-demo-aries-backend --desired-status STOPPED --query "taskArns[0]" --output text') do aws ecs describe-tasks --region us-east-2 --cluster aep-demo-aries-cluster --tasks %t --query "tasks[0].[stoppedAt,stoppedReason,containers[0].reason,containers[0].exitCode]" --output text
 
-C:\Users\s409387>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].[runningCount,desiredCount]" --output text
-0       1
+3. Any task currently starting:
 
+cmd
+aws ecs list-tasks --region us-east-2 --cluster aep-demo-aries-cluster --service-name aep-demo-aries-backend --desired-status RUNNING --output text
 
-C:\Users\s409387>aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 10m
-
-C:\Users\s409387>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].[runningCount,desiredCount]" --output text
-0       1
-
-
-C:\Users\s409387>
+Send me the output of all three. The stopped reason (command 2) usually names the exact problem, for example a missing ke
