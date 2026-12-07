@@ -1,28 +1,16 @@
-because this is a new cmd window, so the PATH settings are gone. Set them again (Terraform's terraform.exe is in C:\terraform):
+ow initialise, validate and plan here:
 
 cmd
-set PATH=C:\Users\s409387\AppData\Local\Programs\Amazon\AWSCLIV2;%PATH%;C:\terraform
-set AWS_PROFILE=aep-aries
-terraform -version
-
-It should show Terraform v1.17.2. Then continue in the same window:
-
-cmd
-cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
 terraform init -backend-config=backend-aep.hcl -reconfigure
+terraform validate
+terraform plan -var-file=aep.tfvars -out=aep.tfplan
 
-If terraform -version still isn't recognised, check where terraform.exe is:
-
-cmd
-dir C:\terraform\terraform.exe
-
-If it's not there, it may be in the extracted folder; then use set PATH=%PATH%;C:\terraform\terraform_1.17.2_windows_amd64 instead.
-
-To avoid this every time: create C:\terraform\env.cmd in Notepad with:
+Then the three checks:
 
 cmd
-set PATH=C:\Users\s409387\AppData\Local\Programs\Amazon\AWSCLIV2;%PATH%;C:\terraform
-set AWS_PROFILE=aep-aries
-cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
-
-Then, in every new window, just type C:\terraform\env.cmd, and you're ready in the right folder.
+terraform show -no-color aep.tfplan > plan.txt
+findstr /c:"will be destroyed" /c:"must be replaced" plan.txt
+findstr /c:"aws_opensearchserverless" /c:"aws_bedrockagent_agent" /c:"aws_bedrock_guardrail" /c:"aws_bedrockagentcore_gateway" plan.txt
+findstr /c:"aws_ecs_service" /c:"aws_ecs_cluster" /c:"aws_route53_record" plan.txt
+Check	Expected
+Des
