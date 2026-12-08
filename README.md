@@ -14,6 +14,10 @@ az rest --method PATCH --uri "https://graph.microsoft.com/v1.0/applications/$OBJ
 az ad app permission add --id $APPID --api $APPID --api-permissions $SCOPEID=Scope
 
 
+
+unrecognized arguments: ARIES as the user,adminConsentDescription:Allows ARIES to access its API on behalf of the signed-in user,userConsentDisplayName:Access ARIES,userConsentDescription:Allows ARIES to access its API on your behalf}]}}
+
+
 az ad app permission admin-consent --id $APPID
 
 
