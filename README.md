@@ -1,20 +1,18 @@
+S keeps retrying. The events show why:
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend aep-demo-aries-frontend --query "services[].[serviceName,runningCount,desiredCount,deployments[0].rolloutState]" --output table
-------------------------------------------------------
-|                  DescribeServices                  |
-+--------------------------+----+----+---------------+
-|  aep-demo-aries-backend  |  1 |  1 |  COMPLETED    |
-|  aep-demo-aries-frontend |  1 |  1 |  IN_PROGRESS  |
-+--------------------------+----+----+---------------+
+cmd
+aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-frontend --query "services[0].events[0:6].[createdAt,message]" --output text
 
+And the newest stopped frontend task:
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend aep-demo-aries-frontend --query "services[].[serviceName,runningCount,desiredCount,deployments[0].rolloutState]" --output table
-------------------------------------------------------
-|                  DescribeServices                  |
-+--------------------------+----+----+---------------+
-|  aep-demo-aries-backend  |  1 |  1 |  COMPLETED    |
-|  aep-demo-aries-frontend |  1 |  1 |  IN_PROGRESS  |
-+--------------------------+----+----+---------------+
+cmd
+for /f %t in ('aws ecs list-tasks --region us-east-2 --cluster aep-demo-aries-cluster --service-name aep-demo-aries-frontend --desired-status STOPPED --query "taskArns[0]" --output text') do aws ecs describe-tasks --region us-east-2 --cluster aep-demo-aries-cluster --tasks %t --query "tasks[0].[taskDefinitionArn,stoppedReason,containers[0].reason,containers[0].exitCode]" --output text
 
+And the frontend logs:
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev
+cmd
+aws logs tail /ecs/aep-demo-aries-frontend --region us-east-2 --since 30m
+
+What the result usually means:
+
+Events / reason
