@@ -1,4 +1,6 @@
-in the file?
+ready there, then either it hasn't been applied to AWS yet, or it was added to the backend service and not the frontend. Two quick checks will tell us which.
+
+1. Is it in the frontend block in the file?
 
 cmd
 cd C:\terraform\aries-terraform-aep-pgsql
@@ -32,4 +34,4 @@ aws ecs update-service --region us-east-2 --cluster aep-demo-aries-cluster --ser
 If the rollout still fails with the grace period at 180, then startup time isn't the cause. Send me the output of both checks above, plus this one:
 
 cmd
-aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --servic
+aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-frontend --query "services[].events[0:5].message" --output text
