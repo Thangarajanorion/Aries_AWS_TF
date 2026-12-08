@@ -1,28 +1,27 @@
+apply.
 
-To perform exactly these actions, run the following command to apply:
-    terraform apply "ecs.tfplan"
+cmd
+terraform apply ecs.tfplan
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform show -no-color ecs.tfplan
+If Terraform is still waiting after about 10 minutes, press Ctrl+C once. The setting is saved in AWS by then.
 
-Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
-  ~ update in-place
+After 3–5 minutes, check:
 
-Terraform will perform the following actions:
+cmd
+aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-frontend --query "services[].[healthCheckGracePeriodSeconds,runningCount,desiredCount,deployments[0].rolloutState]" --output text
+Result	Next step
+180 1 1 COMPLETED	✅ Test sign-in
+180 ... IN_PROGRESS (still there after 5 min)	Run the force-new-deployment command below, then check again after 5 min
+FAILED, or a task keeps restarting	Send me the events (command below)
 
-  # module.ecs.aws_ecs_service.frontend will be updated in-place
-  ~ resource "aws_ecs_service" "frontend" {
-      ~ health_check_grace_period_seconds  = 0 -> 180
-        id                                 = "arn:aws:ecs:us-east-2:387340471575:service/aep-demo-aries-cluster/aep-demo-aries-frontend"
-        name                               = "aep-demo-aries-frontend"
-        tags                               = {}
-        # (18 unchanged attributes hidden)
+Force a new deployment:
 
-        # (5 unchanged blocks hidden)
-    }
+cmd
+aws ecs update-service --region us-east-2 --cluster aep-demo-aries-cluster --service aep-demo-aries-frontend --force-new-deployment --query "service.deployments[0].rolloutState" --output text
 
-Plan: 0 to add, 1 to change, 0 to destroy.
+Events, if it's stuck:
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform show -no-color ecs.tfplan | findstr /c:"must be replaced" /c:"will be updated" /c:"will be destroyed" /c:"will be created"
-  # module.ecs.aws_ecs_service.frontend will be updated in-place
+cmd
+aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-frontend --query "services[].events[0:5].message" --output text
 
-C:\terraform\aries-terraform-aep-pgsql\environmen
+Sign-in test (on
