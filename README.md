@@ -15,3 +15,7 @@ az ad app permission add --id $APPID --api $APPID --api-permissions $SCOPEID=Sco
 
 
 az ad app permission admin-consent --id $APPID
+
+
+az ad app show --id $APPID --query "{uris:identifierUris, scopes:api.oauth2PermissionScopes[].value, tokenVersion:api.requestedAccessTokenVersion, spa:spa.redirectUris, roles:appRoles[].value}" -o json
+
