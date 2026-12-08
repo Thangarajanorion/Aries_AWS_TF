@@ -1,21 +1,28 @@
-kely garbled it). Use the full path instead:
 
-cmd
-findstr /n "ENVIRONMENT" C:\terraform\aries-terraform-aep-pgsql\modules\ecs\main.tf
+To perform exactly these actions, run the following command to apply:
+    terraform apply "ecs.tfplan"
 
-Expected: one line only, like:
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform show -no-color ecs.tfplan
 
-129:        { name = "ENVIRONMENT", value = "Developement" },
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
 
-(The line number moves up by one after you delete line 118.)
+Terraform will perform the following actions:
 
-If you still see two lines, the deletion wasn't saved. Open the file again, delete the production line, and save.
+  # module.ecs.aws_ecs_service.frontend will be updated in-place
+  ~ resource "aws_ecs_service" "frontend" {
+      ~ health_check_grace_period_seconds  = 0 -> 180
+        id                                 = "arn:aws:ecs:us-east-2:387340471575:service/aep-demo-aries-cluster/aep-demo-aries-frontend"
+        name                               = "aep-demo-aries-frontend"
+        tags                               = {}
+        # (18 unchanged attributes hidden)
 
-Once only one line shows, run the plan:
+        # (5 unchanged blocks hidden)
+    }
 
-cmd
-cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
-terraform plan -var-file=aep.tfvars -target=module.ecs -out=ecs.tfplan
-terraform show -no-color ecs.tfplan | findstr /c:"must be replaced" /c:"will be updated" /c:"will be destroyed" /c:"will be created"
+Plan: 0 to add, 1 to change, 0 to destroy.
 
-Expected: onl
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform show -no-color ecs.tfplan | findstr /c:"must be replaced" /c:"will be updated" /c:"will be destroyed" /c:"will be created"
+  # module.ecs.aws_ecs_service.frontend will be updated in-place
+
+C:\terraform\aries-terraform-aep-pgsql\environmen
