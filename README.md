@@ -1,26 +1,26 @@
-aws ec2 describe-subnets --region us-east-2 --subnet-ids subnet-0ead5c457a155d8c1 subnet-07c2722ae346deedc subnet-00b91cc1c13e3e4f9 --query "Subnets[].[SubnetId,CidrBlock,AvailabilityZone]" --output table
----------------------------------------------------------------
-|                       DescribeSubnets                       |
-+---------------------------+-------------------+-------------+
-|  subnet-00b91cc1c13e3e4f9 |  10.203.0.128/26  |  us-east-2c |
-|  subnet-07c2722ae346deedc |  10.203.0.64/26   |  us-east-2b |
-|  subnet-0ead5c457a155d8c1 |  10.203.0.0/26    |  us-east-2a |
-+---------------------------+-------------------+-------------+
+Subject: Firewall request – ARIES (AWS) ↔ on-prem ServiceNow and Dynatrace
 
+Hi team,
 
-C:\Users\s409387>nslookup aries.cloud.aep.com
-Server:  dns1-anycast.aepsc.com
-Address:  10.1.10.1
+ARIES is now deployed in AWS (us-east-2) at https://aries.cloud.aep.com and needs to communicate with the on-prem ServiceNow and Dynatrace. Traffic from AWS to on-prem is currently blocked, so could you please open the following rules?
 
-Non-authoritative answer:
-Name:    aries.cloud.aep.com
-Addresses:  10.203.0.74
-          10.203.0.56
-          10.203.0.154
+1. AWS → On-prem (ARIES calls the ServiceNow and Dynatrace APIs)
 
+Source: 10.203.0.0/26, 10.203.0.64/26, 10.203.0.128/26 (ARIES subnets)
+Destination: ServiceNow server, Dynatrace server (please confirm hostnames/IPs)
+Port: TCP 443 (HTTPS)
 
-C:\Users\s409387>aws elbv2 describe-load-balancers --region us-east-2 --names aep-demo-aries-alb --query "LoadBalancers[].SecurityGroups" --output text
-sg-0b7c067cc80aca7cd
+2. On-prem → AWS (ServiceNow and Dynatrace send alerts/webhooks to ARIES)
 
+Source: ServiceNow server, Dynatrace server
+Destination: aries.cloud.aep.com (internal load balancer internal-aep-demo-aries-alb-386754273.us-east-2.elb.amazonaws.com)
+If your firewall needs IP ranges: 10.203.0.0/26, 10.203.0.64/26, 10.203.0.128/26. The load balancer IPs (currently 10.203.0.56, 10.203.0.74, 10.203.0.154) can change, but always stay within these ranges.
+Port: TCP 443 (HTTPS)
 
-C:\Users\s409387>
+Could you also please confirm:
+
+The hostnames/IPs and ports of the ServiceNow and Dynatrace servers ARIES should connect to
+Whether an internal CA certificate or a proxy is needed for these connections
+
+Thanks,
+Christy
