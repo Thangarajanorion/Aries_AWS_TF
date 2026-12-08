@@ -34,4 +34,4 @@ aws ecs update-service --region us-east-2 --cluster aep-demo-aries-cluster --ser
 
 Then wait about 5 minutes and run the check again.
 
-Once it shows COMPLETED: open https://aries.cloud.aep.com in a private/incognito window and click sign in. On the Microsoft sign-in page, check the address bar. It should contain 15f3c881 (AEP's tenant) and client_id=833e92de. If it doesn't, or the page shows an error, send me what you see.
+terraform show -no-color ecs.tfplan | findstr /c:"must be replaced" /c:"will be updated" /c:"will be destroyed" /c:"will be created"
