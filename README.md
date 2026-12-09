@@ -26,11 +26,21 @@ After about 5 minutes:
 cmd
 aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 5m --format short | findstr /i "migration startup Uvicorn ERROR"
 
-You want to see the migration succeed and startup complete, with no pg_hba or password errors.
-
-Step 3: stop it breaking every 7 days
-
-Before 16-12, choose one:
+URL-encode the password if it has special characters:
+Character	Encoded
+@	%40
+:	%3A
+/	%2F
+#	%23
+?	%3F
+%	%25
+&	%26
+=	%3D
++	%2B
+$	%24
+!	%21
+*	%2A
+[ / ]	%5B / %5D
 
 Temporary (with AEP security's OK): rotate every 90 days instead:
 cmd
