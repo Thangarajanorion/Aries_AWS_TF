@@ -33,3 +33,21 @@ After about 5 minutes:
 
 cmd
 aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 5m --format short | findstr /i "migration startup Uvicorn ERROR"
+
+aws secretsmanager list-secrets --region us-east-2 --query "SecretList[].Name" --output table
+-------------------------------------------------
+|                  ListSecrets                  |
++-----------------------------------------------+
+|  mas-docdb/credentials                        |
+|  mas-sbx-3873404715751-a728/credentials       |
+|  masdocdb-sbx-3873404715751-41c3/credentials  |
+|  eks-poc/argocd/repo-ssh-key                  |
+|  eks-poc/argocd/repo-url                      |
+|  rds!db-e25937a3-6892-4e10-9ad1-4f991acd832d  |
+|  aep-demo-aries-oidc-secret                   |
+|  aep-demo-aries-opensearch-secret             |
+|  aep-demo-aries-backend-secrets               |
++-----------------------------------------------+
+
+
+C:\Users\s409387>
