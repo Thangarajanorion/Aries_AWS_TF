@@ -1,27 +1,30 @@
-CloudShell is needed:
+>aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 10m --format short --log-stream-name-prefix backend/backend/de35acdf1b5744c9af19c146f5b2b6d3 | findstr /i "Timeout startup Uvicorn ERROR"
+2026-12-09T08:29:23 Running pre-app startup tasks...
+2026-12-09T08:29:32 {"timestamp": "2026-12-09 08:29:32", "level": "CRITICAL", "name": "app.migrations", "message": "Database migration run FAILED \u2014 the application will NOT start.", "source": {"module": "migrate", "function": "<module>", "line": 341}, "context": {"request_id": null, "user_id": null, "correlation_id": null, "chat_id": null}, "host": "ip-10-203-0-186.us-east-2.compute.internal", "exception": {"type": "InvalidAuthorizationSpecificationError", "message": "no pg_hba.conf entry for host \"10.203.0.186\", user \"dbadmin\", database \"appdb\", no encryption", "traceback": "Traceback (most recent call last):\n  File \"/app/migrations/migrate.py\", line 334, in <module>\n    asyncio.run(run_migrations())\n  File \"/usr/local/lib/python3.12/asyncio/runners.py\", line 195, in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/asyncio/runners.py\", line 118, in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/asyncio/base_events.py\", line 691, in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n  File \"/app/migrations/migrate.py\", line 219, in run_migrations\n    await ensure_migration_table(engine)\n  File \"/app/migrations/migrate.py\", line 59, in ensure_migration_table\n    async with engine.begin() as conn:\n               ^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/contextlib.py\", line 210, in __aenter__\n    return await anext(self.gen)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py\", line 1068, in begin\n    async with conn:\n               ^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py\", line 121, in __aenter__\n    return await self.start(is_ctxmanager=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py\", line 275, in start\n    await greenlet_spawn(self.sync_engine.connect)\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/_concurrency_py3k.py\", line 201, in greenlet_spawn\n    result = context.throw(*sys.exc_info())\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py\", line 3285, in connect\n    return self._connection_cls(self)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py\", line 143, in __init__\n    self._dbapi_connection = engine.raw_connection()\n                             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py\", line 3309, in raw_connection\n    return self.pool.connect()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py\", line 447, in connect\n    return _ConnectionFairy._checkout(self)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py\", line 1264, in _checkout\n    fairy = _ConnectionRecord.checkout(pool)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py\", line 711, in checkout\n    rec = pool._do_get()\n          ^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py\", line 177, in _do_get\n    with util.safe_reraise():\n         ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py\", line 224, in __exit__\n    raise exc_value.with_traceback(exc_tb)\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py\", line 175, in _do_get\n    return self._create_connection()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py\", line 388, in _create_connection\n    return _ConnectionRecord(self)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py\", line 673, in __init__\n    self.__connect()\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py\", line 899, in __connect\n    with util.safe_reraise():\n         ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py\", line 224, in __exit__\n    raise exc_value.with_traceback(exc_tb)\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py\", line 895, in __connect\n    self.dbapi_connection = connection = pool._invoke_creator(self)\n                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py\", line 661, in connect\n    return dialect.connect(*cargs, **cparams)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py\", line 630, in connect\n    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/asyncpg.py\", line 955, in connect\n    await_only(creator_fn(*arg, **kw)),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/_concurrency_py3k.py\", line 132, in await_only\n    return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/_concurrency_py3k.py\", line 196, in greenlet_spawn\n    value = await result\n            ^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/asyncpg/connection.py\", line 2443, in connect\n    return await connect_utils._connect(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py\", line 1218, in _connect\n    conn = await _connect_addr(\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py\", line 1059, in _connect_addr\n    return await __connect_addr(params_retry, False, *args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/venv/lib/python3.12/site-packages/asyncpg/connect_utils.py\", line 1102, in __connect_addr\n    await connected\nasyncpg.exceptions.InvalidAuthorizationSpecificationError: no pg_hba.conf entry for host \"10.203.0.186\", user \"dbadmin\", database \"appdb\", no encryption"}}
+2026-12-09T08:29:32 asyncpg.exceptions.InvalidAuthorizationSpecificationError: no pg_hba.conf entry for host "10.203.0.186", user "dbadmin", database "appdb", no encryption
 
-cmd
-aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 10m --format short --log-stream-name-prefix backend/backend/de35acdf1b5744c9af19c146f5b2b6d3 | findstr /i "Timeout startup Uvicorn ERROR"
+C:\Users\s409387>aws ec2 describe-network-acls --region us-east-2 --filters Name=association.subnet-id,Values=subnet-0ead5c457a155d8c1,subnet-07c2722ae346deedc,subnet-00b91cc1c13e3e4f9 --query "NetworkAcls[].Entries[].[Egress,RuleNumber,Protocol,RuleAction,CidrBlock]" --output table
+------------------------------------------------
+|              DescribeNetworkAcls             |
++-------+--------+-----+--------+--------------+
+|  True |  100   |  -1 |  allow |  0.0.0.0/0   |
+|  True |  32767 |  -1 |  deny  |  0.0.0.0/0   |
+|  False|  100   |  -1 |  allow |  0.0.0.0/0   |
+|  False|  32767 |  -1 |  deny  |  0.0.0.0/0   |
++-------+--------+-----+--------+--------------+
 
-If the timeouts come back, you can check the network from your cmd window. These are read-only:
 
-Network ACLs on the ARIES subnets:
+C:\Users\s409387>aws ec2 describe-route-tables --region us-east-2 --route-table-ids rtb-0a6c50d12be3ba392 --query "RouteTables[].Routes[].[DestinationCidrBlock,TransitGatewayId,GatewayId,State]" --output table
+--------------------------------------------------------------------------------
+|                              DescribeRouteTables                             |
++---------------+-------------------------+--------------------------+---------+
+|  10.203.0.0/24|  None                   |  local                   |  active |
+|  10.0.0.0/8   |  tgw-02ac34f9cf5cc3667  |  None                    |  active |
+|  0.0.0.0/0    |  tgw-02ac34f9cf5cc3667  |  None                    |  active |
+|  None         |  None                   |  vpce-0e27de5b7e888940b  |  active |
++---------------+-------------------------+--------------------------+---------+
 
-cmd
-aws ec2 describe-network-acls --region us-east-2 --filters Name=association.subnet-id,Values=subnet-0ead5c457a155d8c1,subnet-07c2722ae346deedc,subnet-00b91cc1c13e3e4f9 --query "NetworkAcls[].Entries[].[Egress,RuleNumber,Protocol,RuleAction,CidrBlock]" --output table
 
-Expected: rules that allow all traffic (allow with 0.0.0.0/0). Any new deny rules would be a cause.
+C:\Users\s409387>aws cloudtrail lookup-events --region us-east-2 --start-time 2026-12-08T15:00:00Z --lookup-attributes AttributeKey=ResourceName,AttributeValue=rtb-0a6c50d12be3ba392 --query "Events[].[EventTime,EventName,Username]" --output table
 
-Route table:
-
-cmd
-aws ec2 describe-route-tables --region us-east-2 --route-table-ids rtb-0a6c50d12be3ba392 --query "RouteTables[].Routes[].[DestinationCidrBlock,TransitGatewayId,GatewayId,State]" --output table
-
-Expected: 0.0.0.0/0 → a Transit Gateway (tgw-…) with state active. If it shows blackhole or is missing, that's the cause.
-
-Recent changes (who changed what):
-
-cmd
-aws cloudtrail lookup-events --region us-east-2 --start-time 2026-12-08T15:00:00Z --lookup-attributes AttributeKey=ResourceName,AttributeValue=rtb-0a6c50d12be3ba392 --query "Events[].[EventTime,EventName,Username]" --output table
-
-If you still n
+C:\Users\s409387>
