@@ -46,3 +46,6 @@ Temporary (with AEP security's OK): rotate every 90 days instead:
 cmd
 aws secretsmanager rotate-secret --region us-east-2 --secret-id "arn:aws:secretsmanager:us-east-2:387340471575:secret:rds!db-e25937a3-6892-4e10-9ad1-4f991acd832d-12uVmY" --rotation-rules "{\"AutomaticallyAfterDays\":90}" --no-rotate-immediately
 Permanent (dev team): ARIES reads the DB password from the RDS secret at runtime, so rotation never b
+
+@aep-demo-aries-db.casy8urznjvo.us-east-2.rds.amazonaws.com:5432/appdb"?ssl=require,
+
