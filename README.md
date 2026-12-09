@@ -1,19 +1,56 @@
-Hi team,
-
-The ARIES application in AWS (us-east-2, Esri VPC) needs outbound HTTPS access to Microsoft Entra ID to validate user sign-ins. Connections currently time out during the TLS handshake, which looks like URL/SNI filtering or SSL inspection on the firewall.
-
-Please allow:
-
-Source: 10.203.0.0/26, 10.203.0.64/26, 10.203.0.128/26 (ARIES subnets)
-Destination:
-login.microsoftonline.com
-login.windows.net
-graph.microsoft.com
-login.botframework.com (only if the Teams bot integration will be used)
-Port: TCP 443
-SSL inspection: please exclude these destinations from SSL decryption, as the application validates Microsoft's certificates
-
-If outbound internet from AWS must go through a proxy, please share the proxy address and port, and we'll configure ARIES to use it.
-
-Thanks,
-Christy
+dispatching the event: emc.ctf.addonInited
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/notifications:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/opspluse-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/notifications:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+contentScript.js:165 Stopping Trials as application is not D2, WebTop, xCP or eRoom
+/api/v1/notifications:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/notifications:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/notifications:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 502 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 402 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+/api/v1/deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
+[NEW] Explain Console errors by using Copilot in Edge: click  to explain an error Learn moreDon’t show again
+ui-bootstrap:1  Failed to load resource: the server responded with a status of 504 ()
+notifications:1  Failed to load resource: the server responded with a status of 504 ()
+deployment-visibility-setting:1  Failed to load resource: the server responded with a status of 504 ()
