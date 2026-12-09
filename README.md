@@ -1,9 +1,10 @@
-C:\Users\s409387>aws bedrock-agent get-knowledge-base --region us-east-2 --knowledge-base-id JPAYT4GPBD --query "knowledgeBase.[roleArn,knowledgeBaseConfiguration.vectorKnowledgeBaseConfiguration.embeddingModelArn,storageConfiguration.opensearchServerlessConfiguration.[collectionArn,vectorIndexName]]" --output json
+1. Which role calls Titan Text Embeddings (amazon.titan-embed-text-v2:0)?
 
-aws: [ERROR]: An error occurred (AccessDeniedException) when calling the GetKnowledgeBase operation: User: arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194/s409387@corp.aepsc.com is not authorized to perform: bedrock:GetKnowledgeBase on resource: arn:aws:bedrock:us-east-2:387340471575:knowledge-base/JPAYT4GPBD because no identity-based policy allows the bedrock:GetKnowledgeBase action
+Bedrock Knowledge Base service role: the role you created for Knowledge Base JPAYT4GPBD. It calls Titan when documents are ingested and when user questions are converted to vectors for search. Could you add its name? (aws bedrock-agent get-knowledge-base --region us-east-2 --knowledge-base-id JPAYT4GPBD --query "knowledgeBase.roleArn")
+ARIES backend ECS task role: arn:aws:iam::387340471575:role/aep-demo-aries-ecs-backend-task-role. It needs bedrock:InvokeModel on the Titan model only, in case the application embeds queries directly. I'm confirming this with the dev team.
 
-C:\Users\s409387>aws ecs describe-task-definition --region us-east-2 --task-definition aep-demo-aries-backend --query "taskDefinition.taskRoleArn" --output text
-arn:aws:iam::387340471575:role/aep-demo-aries-ecs-backend-task-role
+2. Where are the embeddings stored?
 
-
-C:\Users\s409387>
+In the OpenSearch Serverless vector collection in AEP's AWS account: arn:aws:aoss:us-east-2:387340471575:collection/0r09ws8b3k6na7y663cj (the vector index you created for the KB; 1024 dimensions).
+The source documents stay in the ARIES S3 bucket (the KB data source).
+Everything stays inside AEP's AWS account in us-east-2. Titan runs in Amazon Bedrock in the same region, and no data leaves AWS.
