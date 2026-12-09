@@ -1,71 +1,35 @@
-word. ⚠️ Don't paste this output anywhere.
+d: --secret-id needs the backend secret's name after it. Here's how to find it.
+
+1. Find the backend secret name:
 
 cmd
-aws secretsmanager get-secret-value --region us-east-2 --secret-id "arn:aws:secretsmanager:us-east-2:387340471575:secret:rds!db-e25937a3-6892-4e10-9ad1-4f991acd832d-12uVmY" --query SecretString --output text
+aws secretsmanager list-secrets --region us-east-2 --query "SecretList[].Name" --output table
 
-2. Update your backend-secrets.json. Replace the old password in both DB_URL and DB_URL_ASYNC with the new one, URL-encoded (use the table from my previous message). The format stays as before:
+Look for the ARIES backend secret, for example aep-demo-aries-backend-secrets (the name usually contains aries and backend). Don't use the one starting with rds!db-: that's the RDS password secret, not the backend's.
 
-postgresql://dbadmin:<ENCODED-PASSWORD>@aep-demo-aries-db.casy8urznjvo.us-east-2.rds.amazonaws.com:5432/appdb
-
-For DB_URL_ASYNC, keep its existing prefix (for example postgresql+asyncpg://) and add ?ssl=require at the end if it isn't there already.
-
-3. Upload it with the same command as last time:
+2. Make sure you're in the folder that has the JSON file:
 
 cmd
-aws secretsmanager put-secret-value --region us-east-2 --secret-id <backend-secret-name> --secret-string file://backend-secrets.json
+dir backend-secrets.json
 
-Then delete backend-secrets.json.
+If it says "File Not Found", cd to the folder where you saved it.
 
-4. Restart the backend and check:
+3. Upload, using the real name from step 1:
 
 cmd
+aws secretsmanager put-secret-value --region us-east-2 --secret-id aep-demo-aries-backend-secrets --secret-string file://backend-secrets.json
+
+Replace aep-demo-aries-backend-secrets with the exact name from step 1.
+
+Success prints JSON with "VersionId" and "VersionStages": ["AWSCURRENT"].
+
+4. Delete the file and restart the backend:
+
+cmd
+del backend-secrets.json
 aws ecs update-service --region us-east-2 --cluster aep-demo-aries-cluster --service aep-demo-aries-backend --force-new-deployment --query "service.deployments[0].rolloutState" --output text
 
 After about 5 minutes:
 
 cmd
 aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 5m --format short | findstr /i "migration startup Uvicorn ERROR"
-
-URL-encode the password if it has special characters:
-Character	Encoded
-@	%40
-:	%3A
-/	%2F
-#	%23
-?	%3F
-%	%25
-&	%26
-=	%3D
-+	%2B
-$	%24
-!	%21
-*	%2A
-[ / ]	%5B / %5D
-
-Temporary (with AEP security's OK): rotate every 90 days instead:
-cmd
-aws secretsmanager rotate-secret --region us-east-2 --secret-id "arn:aws:secretsmanager:us-east-2:387340471575:secret:rds!db-e25937a3-6892-4e10-9ad1-4f991acd832d-12uVmY" --rotation-rules "{\"AutomaticallyAfterDays\":90}" --no-rotate-immediately
-Permanent (dev team): ARIES reads the DB password from the RDS secret at runtime, so rotation never b
-
-@aep-demo-aries-db.casy8urznjvo.us-east-2.rds.amazonaws.com:5432/appdb"?ssl=require,
-
-C:\Users\s409387>aws secretsmanager put-secret-value --region us-east-2 --secret-id --secret-string file://backend-secrets.json
-
-aws: [ERROR]: An error occurred (ParamValidation): argument --secret-id: expected one argument
-
-usage: aws [options] <command> <subcommand> [<subcommand> ...] [parameters]
-To see help text, you can run:
-
-  aws help
-  aws <command> help
-  aws <command> <subcommand> help
-
-
-C:\Users\s409387>aws secretsmanager put-secret-value --region us-east-2 --secret-id --secret-string file://backend-secrets.json
-
-aws: [ERROR]: An error occurred (ParamValidation): argument --secret-id: expected one argument
-
-usage: aws [options] <command> <subcommand> [<subcommand> ...] [parameters]
-To see help text, you can run:
-
-
