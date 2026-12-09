@@ -1,28 +1,27 @@
-aws ec2 describe-security-groups --region us-east-2 --group-ids sg-0a314a84cf257d037 --query "SecurityGroups[].IpPermissionsEgress[].[IpProtocol,FromPort,ToPort,IpRanges[].CidrIp]" --output json
-[
-    [
-        "-1",
-        null,
-        null,
-        [
-            "0.0.0.0/0"
-        ]
-    ]
-]
+CloudShell is needed:
 
+cmd
+aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 10m --format short --log-stream-name-prefix backend/backend/de35acdf1b5744c9af19c146f5b2b6d3 | findstr /i "Timeout startup Uvicorn ERROR"
 
-C:\Users\s409387>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].[runningCount,desiredCount,deployments[0].rolloutState]" --output text
-0       1       IN_PROGRESS
+If the timeouts come back, you can check the network from your cmd window. These are read-only:
 
+Network ACLs on the ARIES subnets:
 
-C:\Users\s409387>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].events[0:5].message" --output text
-(service aep-demo-aries-backend, taskSet ecs-svc/4749493332797792889) has begun draining connections on 1 tasks.        (service aep-demo-aries-backend) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-2:387340471575:targetgroup/aep-demo-aries-backend-tg/bf52598f6de4c46b)    (service aep-demo-aries-backend) registered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-2:387340471575:targetgroup/aep-demo-aries-backend-tg/bf52598f6de4c46b)      (service aep-demo-aries-backend) has started 1 tasks: (task de35acdf1b5744c9af19c146f5b2b6d3).  (service aep-demo-aries-backend, taskSet ecs-svc/5003067346600713114) has begun draining connections on 1 tasks.
+cmd
+aws ec2 describe-network-acls --region us-east-2 --filters Name=association.subnet-id,Values=subnet-0ead5c457a155d8c1,subnet-07c2722ae346deedc,subnet-00b91cc1c13e3e4f9 --query "NetworkAcls[].Entries[].[Egress,RuleNumber,Protocol,RuleAction,CidrBlock]" --output table
 
+Expected: rules that allow all traffic (allow with 0.0.0.0/0). Any new deny rules would be a cause.
 
-C:\Users\s409387>
-C:\Users\s409387>How to read it:
-C:\Users\s409387>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].events[0:5].message" --output text
-(service aep-demo-aries-backend, taskSet ecs-svc/4749493332797792889) has begun draining connections on 1 tasks.        (service aep-demo-aries-backend) deregistered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-2:387340471575:targetgroup/aep-demo-aries-backend-tg/bf52598f6de4c46b)    (service aep-demo-aries-backend) registered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-2:387340471575:targetgroup/aep-demo-aries-backend-tg/bf52598f6de4c46b)      (service aep-demo-aries-backend) has started 1 tasks: (task de35acdf1b5744c9af19c146f5b2b6d3).  (service aep-demo-aries-backend, taskSet ecs-svc/5003067346600713114) has begun draining connections on 1 tasks.
+Route table:
 
+cmd
+aws ec2 describe-route-tables --region us-east-2 --route-table-ids rtb-0a6c50d12be3ba392 --query "RouteTables[].Routes[].[DestinationCidrBlock,TransitGatewayId,GatewayId,State]" --output table
 
-C:\Users\s409387>
+Expected: 0.0.0.0/0 → a Transit Gateway (tgw-…) with state active. If it shows blackhole or is missing, that's the cause.
+
+Recent changes (who changed what):
+
+cmd
+aws cloudtrail lookup-events --region us-east-2 --start-time 2026-12-08T15:00:00Z --lookup-attributes AttributeKey=ResourceName,AttributeValue=rtb-0a6c50d12be3ba392 --query "Events[].[EventTime,EventName,Username]" --output table
+
+If you still n
