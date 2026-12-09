@@ -1,45 +1,196 @@
-st in the log hints at this.
-
-Run these checks in order.
-
-1. Is RDS running?
-
-cmd
 aws rds describe-db-instances --region us-east-2 --query "DBInstances[].[DBInstanceIdentifier,DBInstanceStatus,Endpoint.Address]" --output table
+--------------------------------------------------------------------------------------------------
+|                                       DescribeDBInstances                                      |
++-------------------+------------+---------------------------------------------------------------+
+|  aep-demo-aries-db|  available |  aep-demo-aries-db.casy8urznjvo.us-east-2.rds.amazonaws.com   |
++-------------------+------------+---------------------------------------------------------------+
 
-Expected: available. If it shows stopped, rebooting or maintenance, that's the cause.
 
-2. Is the backend overloaded?
+C:\Users\s409387>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].[runningCount,desiredCount,deployments[0].rolloutState]" --output text
+1       1       COMPLETED
 
-cmd
-aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].[runningCount,desiredCount,deployments[0].rolloutState]" --output text
 
-3. Quick fix to try: restart the backend. This is safe: ECS starts a fresh task, and the old one keeps running until the new one is healthy.
+C:\Users\s409387> aws rds describe-db-instances --region us-east-2 --query "DBInstances[].VpcSecurityGroups[].VpcSecurityGroupId" --output text
+sg-04acf5606c1aae48f
 
-cmd
-aws ecs update-service --region us-east-2 --cluster aep-demo-aries-cluster --service aep-demo-aries-backend --force-new-deployment --query "service.deployments[0].rolloutState" --output text
 
-Wait about 5 minutes, then check the new logs:
+C:\Users\s409387>aws ec2 describe-security-groups --region us-east-2 --group-ids --query "SecurityGroups[].IpPermissions[].[FromPort,UserIdGroupPairs[].GroupId,IpRanges[].CidrIp]" --output json
+[
+    [
+        null,
+        [
+            "sg-0b7c067cc80aca7cd"
+        ],
+        []
+    ],
+    [
+        0,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        22,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        -1,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        2049,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        null,
+        [
+            "sg-04b09ee37f4425520"
+        ],
+        []
+    ],
+    [
+        null,
+        [
+            "sg-003c1081886279735"
+        ],
+        []
+    ],
+    [
+        3000,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        -1,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        3389,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        443,
+        [],
+        [
+            "10.203.0.0/24"
+        ]
+    ],
+    [
+        443,
+        [],
+        [
+            "10.203.0.0/24"
+        ]
+    ],
+    [
+        443,
+        [
+            "sg-04b09ee37f4425520"
+        ],
+        [
+            "10.203.3.0/24"
+        ]
+    ],
+    [
+        null,
+        [
+            "sg-0b7c067cc80aca7cd"
+        ],
+        []
+    ],
+    [
+        null,
+        [
+            "sg-0c1eefe65fc71e658"
+        ],
+        []
+    ],
+    [
+        443,
+        [],
+        [
+            "10.203.3.0/24",
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        22,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        22,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        443,
+        [
+            "sg-0a314a84cf257d037",
+            "sg-0902d0148d2009a28",
+            "sg-004283b068d22651a"
+        ],
+        []
+    ],
+    [
+        null,
+        [
+            "sg-06e86e6138cce4729"
+        ],
+        []
+    ],
+    [
+        443,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        null,
+        [
+            "sg-0e43afc05e14db281"
+        ],
+        []
+    ],
+    [
+        3000,
+        [],
+        [
+            "10.0.0.0/8"
+        ]
+    ],
+    [
+        5432,
+        [
+            "sg-0a314a84cf257d037",
+            "sg-0902d0148d2009a28"
+        ],
+        []
+    ]
+]
 
-cmd
-aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 5m --format short | findstr /i "ERROR Timeout started Uvicorn"
 
-If you see Uvicorn running / startup complete and no Timeout errors, it was a stuck task, and the problem is fixed.
-
-4. If it still times out after the restart, test the network from CloudShell (VPC environment, in the Esri subnets):
-
-bash
-nc -zv -w 5 <RDS-endpoint-from-step-1> 5432
-curl -sS -m 10 -o /dev/null -w "%{http_code}\n" https://login.microsoftonline.com/15f3c881-6b03-4ff6-8559-77bf5177818f/discovery/v2.0/keys
-Result	Meaning
-nc succeeded and curl prints 200	The network is fine, so the problem is inside the app (send me the new logs)
-nc timed out	The path to RDS is blocked. Check the security groups (commands below)
-curl timed out	Outbound internet through AEP's Transit Gateway/firewall is blocked. Ask AEP's network team whether anything changed since yesterday evening
-
-If nc to RDS times out, check the security groups haven't changed:
-
-cmd
-aws rds describe-db-instances --region us-east-2 --query "DBInstances[].VpcSecurityGroups[].VpcSecurityGroupId" --output text
-aws ec2 describe-security-groups --region us-east-2 --group-ids <sg-id-from-above> --query "SecurityGroups[].IpPermissions[].[FromPort,UserIdGroupPairs[].GroupId,IpRanges[].CidrIp]" --output json
-
-Port 5432 should allow the ECS b
+C:\Users\s409387>
