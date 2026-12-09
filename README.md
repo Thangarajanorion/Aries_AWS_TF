@@ -49,3 +49,23 @@ Permanent (dev team): ARIES reads the DB password from the RDS secret at runtime
 
 @aep-demo-aries-db.casy8urznjvo.us-east-2.rds.amazonaws.com:5432/appdb"?ssl=require,
 
+C:\Users\s409387>aws secretsmanager put-secret-value --region us-east-2 --secret-id --secret-string file://backend-secrets.json
+
+aws: [ERROR]: An error occurred (ParamValidation): argument --secret-id: expected one argument
+
+usage: aws [options] <command> <subcommand> [<subcommand> ...] [parameters]
+To see help text, you can run:
+
+  aws help
+  aws <command> help
+  aws <command> <subcommand> help
+
+
+C:\Users\s409387>aws secretsmanager put-secret-value --region us-east-2 --secret-id --secret-string file://backend-secrets.json
+
+aws: [ERROR]: An error occurred (ParamValidation): argument --secret-id: expected one argument
+
+usage: aws [options] <command> <subcommand> [<subcommand> ...] [parameters]
+To see help text, you can run:
+
+
