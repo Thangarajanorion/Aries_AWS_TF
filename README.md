@@ -1,196 +1,27 @@
-aws rds describe-db-instances --region us-east-2 --query "DBInstances[].[DBInstanceIdentifier,DBInstanceStatus,Endpoint.Address]" --output table
---------------------------------------------------------------------------------------------------
-|                                       DescribeDBInstances                                      |
-+-------------------+------------+---------------------------------------------------------------+
-|  aep-demo-aries-db|  available |  aep-demo-aries-db.casy8urznjvo.us-east-2.rds.amazonaws.com   |
-+-------------------+------------+---------------------------------------------------------------+
+nd compare it with the backend's.
 
+1. Get the backend's security group:
 
-C:\Users\s409387>aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].[runningCount,desiredCount,deployments[0].rolloutState]" --output text
-1       1       COMPLETED
+cmd
+aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[].networkConfiguration.awsvpcConfiguration.securityGroups" --output text
 
+2. Check the RDS security group rules (with the ID this time):
 
-C:\Users\s409387> aws rds describe-db-instances --region us-east-2 --query "DBInstances[].VpcSecurityGroups[].VpcSecurityGroupId" --output text
-sg-04acf5606c1aae48f
+cmd
+aws ec2 describe-security-groups --region us-east-2 --group-ids sg-04acf5606c1aae48f --query "SecurityGroups[].IpPermissions[].[FromPort,ToPort,UserIdGroupPairs[].GroupId,IpRanges[].CidrIp]" --output json
 
+Expected: a rule for port 5432 that includes the backend SG ID from command 1. If the backend SG isn't listed, that's the cause: someone changed the rule. Send me both outputs.
 
-C:\Users\s409387>aws ec2 describe-security-groups --region us-east-2 --group-ids --query "SecurityGroups[].IpPermissions[].[FromPort,UserIdGroupPairs[].GroupId,IpRanges[].CidrIp]" --output json
-[
-    [
-        null,
-        [
-            "sg-0b7c067cc80aca7cd"
-        ],
-        []
-    ],
-    [
-        0,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        22,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        -1,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        2049,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        null,
-        [
-            "sg-04b09ee37f4425520"
-        ],
-        []
-    ],
-    [
-        null,
-        [
-            "sg-003c1081886279735"
-        ],
-        []
-    ],
-    [
-        3000,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        -1,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        3389,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        443,
-        [],
-        [
-            "10.203.0.0/24"
-        ]
-    ],
-    [
-        443,
-        [],
-        [
-            "10.203.0.0/24"
-        ]
-    ],
-    [
-        443,
-        [
-            "sg-04b09ee37f4425520"
-        ],
-        [
-            "10.203.3.0/24"
-        ]
-    ],
-    [
-        null,
-        [
-            "sg-0b7c067cc80aca7cd"
-        ],
-        []
-    ],
-    [
-        null,
-        [
-            "sg-0c1eefe65fc71e658"
-        ],
-        []
-    ],
-    [
-        443,
-        [],
-        [
-            "10.203.3.0/24",
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        22,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        22,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        443,
-        [
-            "sg-0a314a84cf257d037",
-            "sg-0902d0148d2009a28",
-            "sg-004283b068d22651a"
-        ],
-        []
-    ],
-    [
-        null,
-        [
-            "sg-06e86e6138cce4729"
-        ],
-        []
-    ],
-    [
-        443,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        null,
-        [
-            "sg-0e43afc05e14db281"
-        ],
-        []
-    ],
-    [
-        3000,
-        [],
-        [
-            "10.0.0.0/8"
-        ]
-    ],
-    [
-        5432,
-        [
-            "sg-0a314a84cf257d037",
-            "sg-0902d0148d2009a28"
-        ],
-        []
-    ]
-]
+3. Did you run the backend restart yet? If not, run it now. It's the quickest test:
 
+cmd
+aws ecs update-service --region us-east-2 --cluster aep-demo-aries-cluster --service aep-demo-aries-backend --force-new-deployment --query "service.deployments[0].rolloutState" --output text
 
-C:\Users\s409387>
+After about 5 minutes:
+
+cmd
+aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 5m --format short | findstr /i "Timeout startup Uvicorn"
+
+How to read it:
+
+After the restart
