@@ -1,21 +1,36 @@
-ARIES POC – Outbound access justification
+kend role have Bedrock permissions today?):
 
-1. login.microsoftonline.com (Required)
-   - Why: Checks that each user's sign-in token is genuine, using Microsoft's public signing keys. Without it, no user can be verified and every request fails.
-   - Sent: A simple request for the public keys; no user data.
-   - Received: Microsoft's public signing keys.
+cmd
+aws iam list-attached-role-policies --role-name aep-demo-aries-ecs-backend-task-role --query "AttachedPolicies[].PolicyName" --output text
+cmd
+aws iam list-role-policies --role-name aep-demo-aries-ecs-backend-task-role --output text
 
-2. graph.microsoft.com (Only if confirmed by the dev team)
-   - Why: Reads the signed-in user's profile and groups to assign their ARIES role.
-   - Sent: The user's sign-in token.
-   - Received: Name, email and group IDs.
+If nothing Bedrock-related shows up, the audit is right and we go ahead.
 
-3. login.windows.net (Only if confirmed by the dev team)
-   - Why: Older Entra ID endpoint, used by some libraries for older-format tokens.
-   - Sent / Received: Same as item 1.
+2. Check the permissions boundary allows Bedrock. If it doesn't, adding the policy is pointless:
 
-Security notes
-   - Outbound HTTPS (TCP 443) only, to Microsoft's official Entra ID endpoints; no inbound access.
-   - The same endpoints AEP desktops already use for Microsoft 365 sign-in.
-   - Please exclude these domains from SSL inspection.
-   - To be removed after the POC (~30 days).
+cmd
+aws iam get-policy --policy-arn arn:aws:iam::387340471575:policy/AEPCloudBoundary --query "Policy.DefaultVersionId" --output text
+cmd
+aws iam get-policy-version --policy-arn arn:aws:iam::387340471575:policy/AEPCloudBoundary --version-id <version-from-above> --query "PolicyVersion.Document" --output json | findstr /i "bedrock agentcore Deny"
+
+If you get AccessDenied, ask Guru: "Does AEPCloudBoundary allow bedrock:* and bedrock-agentcore:*?"
+
+3. Which Claude model ID does ARIES use?
+
+cmd
+findstr /n /i "BEDROCK MODEL anthropic sonnet" C:\terraform\aries-terraform-aep-pgsql\modules\ecs\main.tf
+
+4. What's already in the IAM module (role name and existing data sources, to avoid duplicates):
+
+cmd
+findstr /n /i "ecs_backend_task_role aws_caller_identity aws_region" C:\terraform\aries-terraform-aep-pgsql\modules\iam\main.tf
+
+5. Check KB, guardrail and gateway are passed to the IAM module:
+
+cmd
+findstr /n /i "knowledge_base guardrail agentcore" C:\terraform\aries-terraform-aep-pgsql\modules\iam\variables.tf C:\terraform\aries-terraform-aep-pgsql\environments\dev\main.tf
+
+Note: the audit mentions the path client/aep/modules/iam/main.tf, which looks like the ADO repo, while you deploy from C:\terraform\aries-terraform-aep-pgsql. Make sure both are the same code. If they differ, change the one you actually deploy from, then sync ADO.
+
+Send me the outputs, and I'll give you the exact final code for your files.
