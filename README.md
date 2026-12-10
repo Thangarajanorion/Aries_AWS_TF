@@ -35,8 +35,36 @@ Note: the audit mentions the path client/aep/modules/iam/main.tf, which looks li
 
 Send me the outputs, and I'll give you the exact final code for your files.
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws iam list-attached-role-policies --role-name aep-demo-aries-ecs-backend-task-role --query "AttachedPolicies[].PolicyName" --output text
+. Set the path and profile again in this window:
 
-An error occurred (InvalidClientTokenId) when calling the ListAttachedRolePolicies operation: The security token included in the request is invalid.
+cmd
+set PATH=C:\Users\s409387\AppData\Local\Programs\Amazon\AWSCLIV2;%PATH%;C:\terraform
+aws configure list-profiles
 
-C:\terraform\aries-terraform-aep-pgsql\en
+Pick your AEP profile from the list, then:
+
+cmd
+set AWS_PROFILE=<your-aep-profile>
+
+2. If the session expired, sign in again:
+
+cmd
+aws sso login
+
+(Add --use-device-code if the browser doesn't open, like before.)
+
+3. Check it works:
+
+cmd
+aws sts get-caller-identity --query Arn --output text
+
+Expected: arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_.../s409387@corp.aepsc.com
+
+4. Then rerun check 1:
+
+cmd
+aws iam list-attached-role-policies --role-name aep-demo-aries-ecs-backend-task-role --query "AttachedPolicies[].PolicyName" --output text
+cmd
+aws iam list-role-policies --role-name aep-demo-aries-ecs-backend-task-role --output text
+
+If step 3 works but these give AccessDenied, your
