@@ -34,3 +34,9 @@ findstr /n /i "knowledge_base guardrail agentcore" C:\terraform\aries-terraform-
 Note: the audit mentions the path client/aep/modules/iam/main.tf, which looks like the ADO repo, while you deploy from C:\terraform\aries-terraform-aep-pgsql. Make sure both are the same code. If they differ, change the one you actually deploy from, then sync ADO.
 
 Send me the outputs, and I'll give you the exact final code for your files.
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws iam list-attached-role-policies --role-name aep-demo-aries-ecs-backend-task-role --query "AttachedPolicies[].PolicyName" --output text
+
+An error occurred (InvalidClientTokenId) when calling the ListAttachedRolePolicies operation: The security token included in the request is invalid.
+
+C:\terraform\aries-terraform-aep-pgsql\en
