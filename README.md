@@ -1,9 +1,42 @@
-The next steps need Bedrock permissions, so now Guru has to act. Here's a shorter message, since the file is already uploaded:
+what you can test now, in the same window.
 
-Hi Guru, thanks for the Titan Embeddings approval. I've uploaded a test document (aries-kb-test-document.md, dummy content only) to the root of aep-demo-aries-knowledge-bucket. My SSO role doesn't have Bedrock permissions (bedrock:ListDataSources returns AccessDenied), so could you please:
+1. Are the ARIES services running?
 
-Run a sync on the data source of knowledge base JPAYT4GPBD. If the data source only reads a specific folder (inclusion prefix), let me know and I'll move the file. Confirm the sync completes with 1 document indexed, 0 failed. In the Bedrock console, use Test knowledge base with "How do I fix error ARX-7319?". The answer should mention restarting the orchid-sync service.
+cmd
+aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-frontend aep-demo-aries-backend --query "services[].[serviceName,runningCount,desiredCount,deployments[0].rolloutState]" --output table
 
-Also, could you add Bedrock knowledge base permissions to my role (ListDataSources, GetDataSource, StartIngestionJob, GetIngestionJob, Retrieve on JPAYT4GPBD, and InvokeModel on Titan V2)? We'll need to re-sync when the real documents are added. Thanks!
+✅ Both should show 1 1 COMPLETED (running = desired).
 
-When Guru confirms the sync and the search test, Titan and the knowledge base are done, and you can mark the Bedrock row Completed. Send me his reply if anything fails.
+2. Is the load balancer sending traffic to healthy tasks?
+
+cmd
+aws elbv2 describe-target-groups --region us-east-2 --query "TargetGroups[?contains(TargetGroupName,'aries')].[TargetGroupName,TargetGroupArn]" --output table
+
+Then, for each ARN:
+
+cmd
+aws elbv2 describe-target-health --region us-east-2 --target-group-arn <ARN> --query "TargetHealthDescriptions[].[Target.Id,TargetHealth.State,TargetHealth.Reason]" --output table
+
+✅ Each should show healthy.
+
+3. Is the database up?
+
+cmd
+aws rds describe-db-instances --region us-east-2 --query "DBInstances[].[DBInstanceIdentifier,DBInstanceStatus,Endpoint.Address]" --output table
+
+✅ It should show available.
+
+4. Test ARIES itself (this also tests Bedrock through the backend's role)
+Open https://aries.cloud.aep.com in a private window, sign in, and ask a simple question such as "Hello, what can you do?".
+
+You get an answer: Claude Sonnet 4.6 and the guardrail work through ARIES ✅
+Sign-in fails with a 504: AEP's firewall is still blocking Microsoft sign-in, so this test has to wait for that fix
+
+5. Check the backend logs for Bedrock errors
+Ask the question in step 4 first, then run:
+
+cmd
+aws logs describe-log-groups --region us-east-2 --log-group-name-prefix /ecs --query "logGroups[].logGroupName" --output table
+aws logs tail <backend log group> --region us-east-2 --since 15m --filter-pattern "?ERROR ?AccessDenied ?bedrock ?Bedrock"
+
+✅ No AccessDenied or B
