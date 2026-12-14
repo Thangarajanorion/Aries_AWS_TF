@@ -1,82 +1,15 @@
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>for /f %i in ('aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[0].taskDefinition" --output text') do set TD=%i
+aws ecs describe-task-definition --region us-east-2 --task-definition %TD% --query "taskDefinition.containerDefinitions[0].secrets[?name=='ENCRYPTION_SECRET_KEY'].valueFrom" --output text
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>set TD=arn:aws:ecs:us-east-2:387340471575:task-definition/aep-demo-aries-backend:2
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws ecs describe-task-definition --region us-east-2 --task-definition %TD% --query "taskDefinition.containerDefinitions[0].{secrets:secrets[].name,env:environment[].name}" --output json
-{
-    "secrets": [
-        "WEBHOOK_PASSWORD",
-        "WEBHOOK_TOKEN",
-        "DB_URL",
-        "DB_URL_ASYNC",
-        "EASYVISTA_PASSWORD",
-        "EASYVISTA_WEBHOOK_PASSWORD",
-        "AZURE_HOST_CLIENT_SECRET",
-        "AZURE_DATA_CLIENT_SECRET",
-        "AZURE_STORAGE_ACCOUNT_KEY_OPS",
-        "AZURE_STORAGE_ACCOUNT_KEY_KB",
-        "ENCRYPTION_SECRET_KEY",
-        "SERVICENOW_PASSWORD",
-        "AZURE_SEARCH_KEY_OPS",
-        "AZURE_OPENAI_API_KEY",
-        "APPINSIGHTS_INSTRUMENTATION_KEY",
-        "AZURE_DEVOPS_PAT",
-        "DEVOPS_ENCRYPTION_KEY",
-        "AWS_BILLING_ACCESS_KEY",
-        "AWS_BILLING_SECRET_KEY",
-        "AZURE_STORAGE_ACCOUNT_KEY_FINOPS",
-        "DEPLOYMENT_STORAGE_ACCOUNT_KEY",
-        "DEPLOYMENT_SEARCH_API_KEY",
-        "ELASTIC_API_KEY",
-        "COMET_DB_PASSWORD"
-    ],
-    "env": [
-        "REVISION",
-        "FINOPS_RG",
-        "AZURE_DATA_TENANT_ID",
-        "AZURE_SEARCH_INDEX_NAME_OPS",
-        "PRACTITIONER_GROUP",
-        "EASYVISTA_BASE_URL",
-        "AZURE_STORAGE_ACCOUNT_NAME_FINOPS",
-        "ENVIRONMENT",
-        "BEDROCK_KNOWLEDGE_BASE_ID",
-        "EASYVISTA_USERNAME",
-        "AWS_BILLING_REGION",
-        "AZURE_SEARCH_INDEX_INCIDENTS",
-        "AZURE_STORAGE_ACCOUNT_NAME_KB",
-        "SERVICENOW_BASE_URL",
-        "AGENTCORE_GATEWAY_URL",
-        "AZURE_OPENAI_ENDPOINT",
-        "SERVICENOW_USERNAME",
-        "ENGINEER_GROUP",
-        "OPENSEARCH_ENDPOINT",
-        "AZURE_STORAGE_ACCOUNT_NAME",
-        "EASYVISTA_ACCOUNT_ID",
-        "AZURE_STORAGE_ACCOUNT_NAME_OPS",
-        "FINOPS_CONTAINER_NAME",
-        "AZURE_DEVOPS_PROJECT",
-        "AZURE_AUTHORITY",
-        "BEDROCK_GUARDRAIL_ID",
-        "LOG_LEVEL",
-        "AZURE_AUD",
-        "FINOPS_EXPORT_PREFIX",
-        "EASYVISTA_WEBHOOK_USERNAME",
-        "WEBHOOK_USERNAME",
-        "FINOPS_CSV_FILENAME",
-        "LICENSE_PUBLIC_KEY",
-        "AZURE_HOST_CLIENT_ID",
-        "AZURE_DATA_CLIENT_ID",
-        "AZURE_SEARCH_ENDPOINT_OPS",
-        "BEDROCK_GUARDRAIL_VERSION",
-        "LOG_FORMATTER",
-        "AZURE_HOST_TENANT_ID",
-        "AZURE_SCOPE",
-        "AZURE_OPENAI_API_VERSION",
-        "KEY_VAULT_URL",
-        "AZURE_DEVOPS_ORG",
-        "ADMIN_GROUP"
-    ]
-}
+cd C:\terraform\aries-terraform-aep-pgsql
+findstr /n "LOG_FORMATTER ADMIN_GROUP" modules\ecs\main.tf
 
 
-C:\terraform\aries-terraform-ae
+{ name = "FRONTEND_URL", value = "https://aries.cloud.aep.com" },
+
+
+cd environments\dev
+terraform plan -var-file=aep.tfvars -target=module.ecs -out=ecs.tfplan
+
+
+terraform apply ecs.tfplan
+
