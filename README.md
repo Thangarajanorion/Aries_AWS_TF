@@ -68,3 +68,12 @@ C:\terraform\aries-terraform-aep-pgsql\environm
 set AWS_PROFILE=aep-aries
 echo {"inputText":"ARIES test"} > titan.json
 aws bedrock-runtime invoke-model --region us-east-2 --model-id amazon.titan-embed-text-v2:0 --body fileb://titan.json --content-type application/json out.json
+
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>echo {"inputText":"ARIES test"} > titan.json
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws bedrock-runtime invoke-model --region us-east-2 --model-id amazon.titan-embed-text-v2:0 --body fileb://titan.json --content-type application/json out.json
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the InvokeModel operation: User: arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194/s409387@corp.aepsc.com is not authorized to perform: bedrock:InvokeModel on resource: arn:aws:bedrock:us-east-2::foundation-model/amazon.titan-embed-text-v2:0 because no identity-based policy allows the bedrock:InvokeModel action
+
+C:\terraform\aries-terraform-aep-pgsql\environ
