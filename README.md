@@ -1,8 +1,21 @@
-terraform apply iam.tfplan
+OpenSearch Index
+*
+aep-demo-aries-kb-idx
 
-Field	Value
-Provider	AWS Bedrock
-Model ID	us.openai.gpt-5.6-terra
-Mini Model	us.openai.gpt-5.6-luna
-Region	us-east-2
-Streaming mode	Native converse_stream (default)
+Check ConnectionTests the last saved settings (read-only). Save first to check new changes.
+Storage
+[s3] Reachable
+Search
+[opensearch] Index 'aep-demo-aries-kb-idx': Access denied (check credentials/permissions)
+
+
+
+OpenSearch Index
+*
+aries-incidents-idx
+
+Check ConnectionTests the last saved settings (read-only). Save first to check new changes.
+Storage
+[s3] Reachable
+Search
+[opensearch] Index 'aries-incidents-idx': Access denied (check credentials/permissions)
