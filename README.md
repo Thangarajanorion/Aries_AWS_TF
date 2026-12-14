@@ -1,14 +1,8 @@
-ey in PowerShell (works without Python):
-
-powershell
-$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b).Replace('+','-').Replace('/','_')
-
-The result is 44 characters and ends with =. Copy all of it. Keep it private and don't paste it in chats or emails.
-
-Restart the backend after you update the secret (cmd):
+e task definition references it. Run (cmd):
 
 cmd
-aws ecs update-service --region us-east-2 --cluster aep-demo-aries-cluster --service aep-demo-aries-backend --force-new-deployment --query "service.deployments[0].rolloutState" --output text
-3. Azure leftovers: not needed on AWS
+for /f %i in ('aws ecs describe-services --region us-east-2 --cluster aep-demo-aries-cluster --services aep-demo-aries-backend --query "services[0].taskDefinition" --output text') do set TD=%i
 
-T
+aws ecs describe-task-definition --region us-east-2 --task-definition %TD% --query "taskDefinition.containerDefinitions[0].{secrets:secrets[].name,env:environment[].name}" --output json
+
+This shows on
