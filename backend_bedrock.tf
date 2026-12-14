@@ -1,5 +1,2 @@
-aws opensearchserverless get-security-policy --region us-east-2 --type network --name aep-demo-aries-net --query "securityPolicyDetail.policy" --output json
-
-
-aws opensearchserverless list-vpc-endpoints --region us-east-2 --query "vpcEndpointSummaries[].[id,name,status]" --output table
-
+cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
+findstr /n /i "opensearch_collection_arn existing_opensearch" aep.tfvars main.tf
