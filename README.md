@@ -1,26 +1,27 @@
-$ aws bedrock list-inference-profiles --region us-east-2 --query "inferenceProfileSummaries[?contains(inferenceProfileId,'sonnet')].[inferenceProfileId,status]" --output table 
+aws bedrock list-inference-profiles --region us-east-2 --query "inferenceProfileSummaries[?contains(inferenceProfileId,'gpt-5.6')].[inferenceProfileId,status]" --output table
 
-----------------------------------------------------------------
 
-|                     ListInferenceProfiles                    |
 
-+----------------------------------------------------+---------+
+cd C:\terraform\aries-terraform-aep-pgsql
+findstr /s /n /i "InvokeClaude claude-sonnet-4-6" modules\iam\*.tf
 
-|  us.anthropic.claude-sonnet-5                      |  ACTIVE |
 
-|  global.anthropic.claude-sonnet-4-6                |  ACTIVE |
+      {
+        Sid    = "InvokeOpenAIGPT56"
+        Effect = "Allow"
+        Action = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
+        Resource = [
+          "arn:aws:bedrock:${local.region}:${local.acct}:inference-profile/us.openai.gpt-5.6-terra",
+          "arn:aws:bedrock:${local.region}:${local.acct}:inference-profile/us.openai.gpt-5.6-luna",
+          "arn:aws:bedrock:*::foundation-model/openai.gpt-5.6-terra*",
+          "arn:aws:bedrock:*::foundation-model/openai.gpt-5.6-luna*"
+        ]
+      },
 
-|  global.anthropic.claude-sonnet-5                  |  ACTIVE |
 
-|  us.anthropic.claude-sonnet-4-6                    |  ACTIVE |
+      cd environments\dev
+terraform plan -var-file=aep.tfvars -target=module.iam -out=iam.tfplan
 
-|  us.anthropic.claude-sonnet-5-5                    |  ACTIVE |
 
-|  global.anthropic.claude-sonnet-5-5                |  ACTIVE |
 
-|  us.anthropic.claude-sonnet-4-5-20250929-v1:0      |  ACTIVE |
-
-|  global.anthropic.claude-sonnet-4-5-20250929-v1:0  |  ACTIVE |
-
-+----------------------------------------------------+---------+
- 
+aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 15m --format short --filter-pattern "?Converse ?bedrock ?Bedrock ?AccessDenied ?ValidationException"
