@@ -32,4 +32,23 @@ In the statistics, numberOfDocumentsFailed should be 0. If it isn't, send me the
 cmd
 aws bedrock-agent-runtime retrieve --region us-east-2 --knowledge-base-id JPAYT4GPBD --retrieval-query "{\"text\":\"<a question your documents answer>\"}" --query "retrievalResults[0:3].[score,content.text]" --output json
 
-If you get relevant text back, the
+TH. In a new cmd window, run this before the Titan commands:
+
+cmd
+set PATH=C:\Users\s409387\AppData\Local\Programs\Amazon\AWSCLIV2;%PATH%;C:\terraform
+set AWS_PROFILE=aep-aries
+aws --version
+
+It should show aws-cli/2.43.3. Then sign in:
+
+cmd
+aws sso login --profile aep-aries
+
+After that, the commands from my last message will work (bedrock-runtime, bedrock-agent, bedrock-agent-runtime). You need to run the set lines again in every new cmd window.
+
+So you don't have to type them each time: if you created C:\terraform\env.cmd last week, just run:
+
+cmd
+C:\terraform\env.cmd
+
+If you didn't, open Notepad, paste the three set/aws lines above into it, and save it as C:\terrafo
