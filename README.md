@@ -31,5 +31,14 @@ Thanks,
 Christy
 
 
-aws ec2 describe-subnets --region us-east-2 --subnet-ids subnet-0ead5c457a155d8c1 subnet-07c2722ae346deedc subnet-00b91cc1c13e3e4f9 --query "Subnets[].[CidrBlock,AvailabilityZone]" --output table
+aws ec2 describe-subnets --region us-east-2 --subnet-ids subnet-0ead5c457a155d8c1 subnet-07c2722ae346deedc subnet-00b91cc1c13e3e4f9 --query "Subnets[].\modules>aws ec2 describe-subnets --region us-east-2 --subnet-ids subnet-0ead5c457a155d8c1 subnet-07c2722ae346deedc subnet-00b91cc1c13e3e4f9 --query "Subnets[].[CidrBlock,AvailabilityZone]" --output table
+-----------------------------------
+|         DescribeSubnets         |
++------------------+--------------+
+|  10.203.0.128/26 |  us-east-2c  |
+|  10.203.0.64/26  |  us-east-2b  |
+|  10.203.0.0/26   |  us-east-2a  |
++------------------+--------------+
+
+
 
