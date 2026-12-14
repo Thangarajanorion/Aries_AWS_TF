@@ -46,6 +46,6 @@ C:\terraform\aries-terraform-aep-pgsql\environments\dev>
 
 
 
-
+aws s3 cp "%USERPROFILE%\Downloads\aries-kb-test-document.md" s3://aep-demo-aries-knowledge-bucket/aries-kb-test-document.md --region us-east-2
 
 
