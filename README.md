@@ -1,31 +1,29 @@
-aws ecs describe-task-definition --region us-east-2 --task-definition %TD% --query "taskDefinition.containerDefinitions[0].secrets[?name=='ENCRYPTION_SECRET_KEY'].valueFrom" --output text
+END_URL
 
-cd C:\terraform\aries-terraform-aep-pgsql
-findstr /n "LOG_FORMATTER ADMIN_GROUP" modules\ecs\main.tf
+Open the file:
 
+cmd
+notepad modules\ecs\main.tf
 
-{ name = "FRONTEND_URL", value = "https://aries.cloud.aep.com" },
+Press Ctrl+G, go to line 116, and add this new line directly below it:
 
+hcl
+        { name = "LOG_FORMATTER", value = "json" },
+        { name = "FRONTEND_URL", value = "https://aries.cloud.aep.com" },
 
+Match the indentation, and keep the comma at the end. Save and close.
+
+Quick check that this is the backend block. Run:
+
+cmd
+findstr /n "resource \"aws_ecs_task_definition\" FRONTEND_URL" modules\ecs\main.tf
+
+FRONTEND_URL (line 117) should appear after the line with aws_ecs_task_definition" "backend", and before the "frontend" one, if that comes later.
+
+Step 3: Plan
+cmd
 cd environments\dev
 terraform plan -var-file=aep.tfvars -target=module.ecs -out=ecs.tfplan
+terraform show -no-color ecs.tfplan | findstr /c:"must be replaced" /c:"will be updated" /c:"will be destroyed" /c:"will be created" /c:"FRONTEND_URL" /c:"secret_version"
 
-
-terraform apply ecs.tfplan
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws ecs describe-task-definition --region us-east-2 --task-definition %TD% --query "taskDefinition.containerDefinitions[0].secrets[?name=='ENCRYPTION_SECRET_KEY'].valueFrom" --output text
-arn:aws:secretsmanager:us-east-2:387340471575:secret:aep-demo-aries-backend-secrets-YsKZkD:ENCRYPTION_SECRET_KEY::
-
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>cd C:\terraform\aries-terraform-aep-pgsql findstr /n "LOG_FORMATTER ADMIN_GROUP" modules\ecs\main.tf
-The system cannot find the path specified.
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>cd ..
-
-C:\terraform\aries-terraform-aep-pgsql\environments>cd ..
-
-C:\terraform\aries-terraform-aep-pgsql> findstr /n "LOG_FORMATTER ADMIN_GROUP" modules\ecs\main.tf
-112:        { name = "ADMIN_GROUP", value = "5d63fec6-9a47-4751-bc29-fd0ede423b8c" },
-116:        { name = "LOG_FORMATTER", value = "json" },
-
-C:\terraform\aries-terraform-aep-pgsql>
+Send me that output before applying. I'll check that only the backend task definition and service change, and that the secret won't be overwritten.
