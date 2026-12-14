@@ -29,3 +29,7 @@ Could you also confirm whether these connections need to go through a proxy, or 
 
 Thanks,
 Christy
+
+
+aws ec2 describe-subnets --region us-east-2 --subnet-ids subnet-0ead5c457a155d8c1 subnet-07c2722ae346deedc subnet-00b91cc1c13e3e4f9 --query "Subnets[].[CidrBlock,AvailabilityZone]" --output table
+
