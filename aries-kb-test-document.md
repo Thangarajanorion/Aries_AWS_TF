@@ -37,3 +37,20 @@ A: The ARIES test release codename is "Silver Lantern".
 
 **Q: How long are test incident records kept?**
 A: Test incident records are kept for 90 days, then deleted automatically.
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws bedrock-agent list-data-sources --region us-east-2 --knowledge-base-id JPAYT4GPBD --query "dataSourceSummaries[].[dataSourceId,name,status]" --output table
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the ListDataSources operation: User: arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194/s409387@corp.aepsc.com is not authorized to perform: bedrock:ListDataSources on resource: arn:aws:bedrock:us-east-2:387340471575:knowledge-base/JPAYT4GPBD because no identity-based policy allows the bedrock:ListDataSources action
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws s3 cp "%USERPROFILE%\Downloads\aries-kb-test-document.md" s3://aep-demo-aries-knowledge-bucket/aries-kb-test-document.md --region us-east-2
+
+aws: [ERROR]: The user-provided path C:\Users\s409387\Downloads\aries-kb-test-document.md does not exist.
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws s3 cp "%USERPROFILE%\Downloads\aries-kb-test-document.md" s3://aep-demo-aries-knowledge-bucket/aries-kb-test-document.md --region us-east-2
+upload: ..\..\..\..\Users\s409387\Downloads\aries-kb-test-document.md to s3://aep-demo-aries-knowledge-bucket/aries-kb-test-document.md
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>
+
+
+
+
