@@ -64,3 +64,7 @@ C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws bedrock-runtime invo
 aws: [ERROR]: An error occurred (ParamValidation): Error parsing parameter '--body': Unable to load paramfile fileb://titan.json: [Errno 2] No such file or directory: 'titan.json'
 
 C:\terraform\aries-terraform-aep-pgsql\environm
+
+set AWS_PROFILE=aep-aries
+echo {"inputText":"ARIES test"} > titan.json
+aws bedrock-runtime invoke-model --region us-east-2 --model-id amazon.titan-embed-text-v2:0 --body fileb://titan.json --content-type application/json out.json
