@@ -1,60 +1,73 @@
-########################################
-# ECS Backend Task Role - Bedrock access
-# The ARIES backend calls Bedrock directly (no Bedrock Agent):
-#   - the LLM through cross-region inference profiles
-#     (main profile + additional approved profiles, e.g. GPT-5.6 Terra and Luna)
-#   - Retrieve on the knowledge base
-#   - the guardrail
-# The knowledge base and guardrail may be created outside Terraform, so they
-# are scoped to this account and region rather than to one ID.
-# InvokeGateway is granted by modules/agentcore_gateway (caller_invoke).
-########################################
-
-locals {
-  # "us.anthropic.claude-sonnet-4-6" -> "anthropic.claude-sonnet-4-6"
-  inference_profile_model_id = regex("^[a-z]+\\.(.+)$", var.bedrock_inference_profile_id)[0]
-
-  # Main profile plus the extra approved ones (GPT-5.6 Terra and Luna)
-  all_inference_profile_ids = distinct(concat([var.bedrock_inference_profile_id], var.additional_inference_profile_ids))
-
-  invoke_model_resources = flatten([
-    for p in local.all_inference_profile_ids : [
-      "arn:aws:bedrock:${var.aws_region}:${var.aws_account_id}:inference-profile/${p}",
-      # The profile routes to the model in several regions
-      "arn:aws:bedrock:*::foundation-model/${regex("^[a-z]+\\.(.+)$", p)[0]}*"
-    ]
-  ])
-}
-
-resource "aws_iam_role_policy" "backend_bedrock" {
-  name = "${var.name_prefix}-backend-bedrock"
-  role = aws_iam_role.ecs_backend_task_role.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid    = "InvokeModelThroughInferenceProfile"
-        Effect = "Allow"
-        Action = [
-          "bedrock:InvokeModel",
-          "bedrock:InvokeModelWithResponseStream",
-          "bedrock:GetInferenceProfile"
+[
+    {
+        "Rules": [
+            {
+                "Resource": [
+                    "collection/aep-demo-aries-kb"
+                ],
+                "Permission": [
+                    "aoss:CreateCollectionItems",
+                    "aoss:DeleteCollectionItems",
+                    "aoss:UpdateCollectionItems",
+                    "aoss:DescribeCollectionItems"
+                ],
+                "ResourceType": "collection"
+            },
+            {
+                "Resource": [
+                    "index/aep-demo-aries-kb/*"
+                ],
+                "Permission": [
+                    "aoss:CreateIndex",
+                    "aoss:DeleteIndex",
+                    "aoss:UpdateIndex",
+                    "aoss:DescribeIndex",
+                    "aoss:ReadDocument",
+                    "aoss:WriteDocument"
+                ],
+                "ResourceType": "index"
+            }
+        ],
+        "Principal": [
+            "arn:aws:iam::387340471575:role/aep-demo-aries-ecs-backend-task-role",
+            "arn:aws:iam::387340471575:role/aep-demo-aries-bedrock-kb-role",
+            "arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194/s409387@corp.aepsc.com",
+            "arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_CloudEngineer_72a5b17dc7efa95f/s350143@corp.aepsc.com"
         ]
-        Resource = local.invoke_model_resources
-      },
-      {
-        Sid      = "KnowledgeBaseRetrieve"
-        Effect   = "Allow"
-        Action   = ["bedrock:Retrieve"]
-        Resource = "arn:aws:bedrock:${var.aws_region}:${var.aws_account_id}:knowledge-base/*"
-      },
-      {
-        Sid      = "Guardrail"
-        Effect   = "Allow"
-        Action   = ["bedrock:ApplyGuardrail", "bedrock:GetGuardrail"]
-        Resource = "arn:aws:bedrock:${var.aws_region}:${var.aws_account_id}:guardrail/*"
-      }
-    ]
-  })
-}
+    }
+]$ aws opensearchserverless batch-get-collection --region us-east-2 --names aep-demo-aries-kb --query "collectionDetails[].[id,status,collectionEndpoint]" --output table
+
+-------------------------------------------------------------------------------------------------
+
+|                                      BatchGetCollection                                       |
+
++-----------------------+---------+-------------------------------------------------------------+
+
+|  0r09ws8b3k6na7y663cj |  ACTIVE |  https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com  |
+
++-----------------------+---------+-------------------------------------------------------------+
+ 
+$ aws opensearchserverless list-security-policies --region us-east-2 --type network --query "securityPolicySummaries[].name" --output table
+
+------------------------
+
+| ListSecurityPolicies |
+
++----------------------+
+
+|  aep-demo-aries-net  |
+
++----------------------+
+ 
+$ aws opensearchserverless list-access-policies --region us-east-2 --type data --query "accessPolicySummaries[].name" --output table
+
+-------------------------
+
+|  ListAccessPolicies   |
+
++-----------------------+
+
+|  aep-demo-aries-data  |
+
++-----------------------+
+ 
