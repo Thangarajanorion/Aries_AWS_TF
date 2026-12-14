@@ -51,4 +51,16 @@ So you don't have to type them each time: if you created C:\terraform\env.cmd la
 cmd
 C:\terraform\env.cmd
 
-If you didn't, open Notepad, paste the three set/aws lines above into it, and save it as C:\terrafo
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws --version
+aws-cli/2.7.32 Python/3.9.11 Windows/10 exe/AMD64 prompt/off
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>set PATH=C:\Users\s409387\AppData\Local\Programs\Amazon\AWSCLIV2;%PATH%;C:\terraform
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws --version
+aws-cli/2.43.3 Python/3.14.10 Windows/11 script-exe/AMD64
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws bedrock-runtime invoke-model --region us-east-2 --model-id amazon.titan-embed-text-v2:0 --body fileb://titan.json --content-type application/json out.json
+
+aws: [ERROR]: An error occurred (ParamValidation): Error parsing parameter '--body': Unable to load paramfile fileb://titan.json: [Errno 2] No such file or directory: 'titan.json'
+
+C:\terraform\aries-terraform-aep-pgsql\environm
