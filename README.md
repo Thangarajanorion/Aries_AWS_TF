@@ -142,4 +142,9 @@ python3 aoss.py PUT "$EP/aries-ops-knowledge-idx" mapping.json
 
 python3 aoss.py GET "$EP/aries-ops-knowledge-idx/_mapping"
 
+$ python3 aoss.py PUT "$EP/aries-ops-knowledge-idx" mapping.json
+{"acknowledged":true,"shards_acknowledged":true,"index":"aries-ops-knowledge-idx"}
+~ $ python3 aoss.py GET "$EP/aries-ops-knowledge-idx/_mapping"
+{"aries-ops-knowledge-idx":{"mappings":{"dynamic_templates":[{"strings_as_text_and_keyword":{"match_mapping_type":"string","mapping":{"fields":{"keyword":{"ignore_above":512,"type":"keyword"}},"type":"text"}}}],"properties":{"document_id":{"type":"keyword"},"embedding":{"type":"knn_vector","dimension":1024,"method":{"engine":"faiss","space_type":"l2","name":"hnsw","parameters":{}}},"file_name":{"type":"keyword"},"id":{"type":"keyword"},"source_key":{"type":"keyword"}}}}}
+
  
