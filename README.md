@@ -49,3 +49,7 @@ cat > mapping.json <<'EOF'
 EOF
 python3 aoss.py PUT "$EP/aries-ops-knowledge-idx" mapping.json
 
+
+python3 aoss.py PUT "$EP/aries-ops-knowledge-idx" mapping.json
+python3 aoss.py GET "$EP/aries-ops-knowledge-idx/_mapping"
+
