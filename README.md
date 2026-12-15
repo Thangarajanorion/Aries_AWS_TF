@@ -1,8 +1,5 @@
-aws s3 cp "%USERPROFILE%\Downloads\aries-kb-test-document.md" s3://aep-demo-aries-knowledge-bucket/approved-files/aries-kb-test-document.md --region us-east-2
+Hi Guru, could you please run a sync on the Bedrock knowledge base aep-demo-aries-kb (JPAYT4GPBD), us-east-2? In the console: Bedrock → Knowledge bases → aep-demo-aries-kb → select the data source → Sync.
 
+There's one test document (approved-files/aries-kb-test-document.md, dummy content). The sync should finish with 1 document indexed, 0 failed. Please also set the data source's inclusion prefix to approved-files/, so only approved documents are indexed.
 
-aws s3 ls s3://aep-demo-aries-knowledge-bucket/approved-files/ --region us-east-2
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws s3 ls s3://aep-demo-aries-knowledge-bucket/approved-files/ --region us-east-2
-2026-12-15 12:40:55       1533 aries-kb-test-document.md
-
-C:\terraform\aries-terraform-aep-pgsql
+Also, could you approve the pending test document in ARIES (Knowledge Management → Documents)? ARIES doesn't allow the uploader to approve their own document. Thanks!
