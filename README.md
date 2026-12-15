@@ -1,33 +1,17 @@
-method": "GET", "path": "/api/v1/knowledge/filename-index/config", "status_code": 200, "latency_ms": 29.43, "client_ip": "10.203.0.17"}}}
-2026-12-15T16:53:26 {"timestamp": "2026-12-15 16:53:26", "level": "INFO", "name": "app.access", "message": "GET /api/v1/knowledge/filename-index/config - 200", "source": {"module": "middleware", "function": "dispatch", "line": 73}, "context": {"request_id": "03a8216d-3b21-4f8a-89f8-66435c0241b2", "user_id": null, "correlation_id": "fdf21cda-c8c4-4222-af65-84340c737601", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal", "extra": {"http": {"method": "GET", "path": "/api/v1/knowledge/filename-index/config", "status_code": 200, "latency_ms": 10.6, "client_ip": "10.203.0.17"}}}
-2026-12-15T16:53:43 {"timestamp": "2026-12-15 16:53:43", "level": "INFO", "name": "app.helper.search.ingestion", "message": "Ingest: 'aries-kb-test-document-4.json' \u2192 partial (0/2 chunks).", "source": {"module": "ingestion", "function": "_ingest_one", "line": 252}, "context": {"request_id": "27f189ac-81a3-4758-8f85-8d6a811eeaa3", "user_id": "s3_76a593", "correlation_id": "ab86c73a-c5d4-403c-9ef4-1f5c274cea80", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal"}
+index now?
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws logs filter-log-events --region us-east-2 --log-group-name /ecs/aep-demo-aries-backend --start-time 1797195000000 --filter-pattern ""ab86c73a-c5d4-403c-9ef4-1f5c274cea80"" --query "events[].message" --output text
+bash
+python3 aoss.py GET "$EP/aries-ops-knowledge-idx/_count"
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 15m --format short --filter-pattern "?chunk ?embed ?Embed ?titan ?Titan ?InvokeModel ?AccessDenied ?bulk ?dimension ?vector ?failed"
-2026-12-15T16:53:43 {"timestamp": "2026-12-15 16:53:43", "level": "INFO", "name": "app.helper.search.ingestion", "message": "Ingest: 'aries-kb-test-document-4.json' \u2192 partial (0/2 chunks).", "source": {"module": "ingestion", "function": "_ingest_one", "line": 252}, "context": {"request_id": "27f189ac-81a3-4758-8f85-8d6a811eeaa3", "user_id": "s3_76a593", "correlation_id": "ab86c73a-c5d4-403c-9ef4-1f5c274cea80", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal"}
-No changes. Your infrastructure matches the configuration.
+2. Create a test document with a 1,024-number vector:
 
-Terraform has compared your real infrastructure against your configuration and found no differences, so no changes are needed.
-╷
-│ Warning: Resource targeting is in effect
-│
-│ You are creating a plan with the -target option, which means that the result of this plan may not represent all of the changes requested by the current
-│ configuration.
-│
-│ The -target option is not for routine use, and is provided only for exceptional situations such as recovering from errors or mistakes, or when Terraform
-│ specifically suggests to use it as part of an error message.
-╵
+bash
+python3 -c 'import json; print(json.dumps({"id":"test-1","text":"connectivity test","embedding":[0.01]*1024}))' > doc.json
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 60m --format short --filter-pattern "\"ab86c73a-c5d4-403c-9ef4-1f5c274cea80\""
-2026-12-15T16:53:42 {"timestamp": "2026-12-15 16:53:42", "level": "DEBUG", "name": "app.core.auth", "message": "Token verified successfully: user_hash=76a5937a roles=['App.Admin']", "source": {"module": "auth", "function": "verify_token", "line": 455}, "context": {"request_id": "27f189ac-81a3-4758-8f85-8d6a811eeaa3", "user_id": null, "correlation_id": "ab86c73a-c5d4-403c-9ef4-1f5c274cea80", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal"}
-2026-12-15T16:53:42 {"timestamp": "2026-12-15 16:53:42", "level": "DEBUG", "name": "app.core.dependencies", "message": "Authorization granted: user=s3_76a593 roles=['App.Admin'] satisfies required=['App.Admin']", "source": {"module": "dependencies", "function": "_verify", "line": 148}, "context": {"request_id": "27f189ac-81a3-4758-8f85-8d6a811eeaa3", "user_id": "s3_76a593", "correlation_id": "ab86c73a-c5d4-403c-9ef4-1f5c274cea80", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal"}
-2026-12-15T16:53:42 {"timestamp": "2026-12-15 16:53:42", "level": "INFO", "name": "app.helper.storage.kb_document_store", "message": "KB store (s3): approved 'aries-kb-test-document-4.md' (as 'aries-kb-test-document-4.json') by user_76a5937aab43@corp.aepsc.com.", "source": {"module": "kb_document_store", "function": "approve", "line": 270}, "context": {"request_id": "27f189ac-81a3-4758-8f85-8d6a811eeaa3", "user_id": "s3_76a593", "correlation_id": "ab86c73a-c5d4-403c-9ef4-1f5c274cea80", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal"}
-2026-12-15T16:53:42 {"timestamp": "2026-12-15 16:53:42", "level": "INFO", "name": "app.access", "message": "POST /api/v1/knowledge/files/pending/aries-kb-test-document-4.md/approve - 200", "source": {"module": "middleware", "function": "dispatch", "line": 73}, "context": {"request_id": "27f189ac-81a3-4758-8f85-8d6a811eeaa3", "user_id": null, "correlation_id": "ab86c73a-c5d4-403c-9ef4-1f5c274cea80", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal", "extra": {"http": {"method": "POST", "path": "/api/v1/knowledge/files/pending/aries-kb-test-document-4.md/approve", "status_code": 200, "latency_ms": 203.1, "client_ip": "10.203.0.17"}}}
-2026-12-15T16:53:43 {"timestamp": "2026-12-15 16:53:43", "level": "INFO", "name": "app.helper.search.ingestion", "message": "Ingest: 'aries-kb-test-document-4.json' \u2192 partial (0/2 chunks).", "source": {"module": "ingestion", "function": "_ingest_one", "line": 252}, "context": {"request_id": "27f189ac-81a3-4758-8f85-8d6a811eeaa3", "user_id": "s3_76a593", "correlation_id": "ab86c73a-c5d4-403c-9ef4-1f5c274cea80", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal"}
+3. Write it with a document ID (like ARIES does), then without one:
 
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 60m --format short --filter-pattern "?embed ?Embed ?titan ?Titan ?bulk ?Bulk ?dimension ?knn ?chunk ?Chunk"
-2026-12-15T16:53:43 {"timestamp": "2026-12-15 16:53:43", "level": "INFO", "name": "app.helper.search.ingestion", "message": "Ingest: 'aries-kb-test-document-4.json' \u2192 partial (0/2 chunks).", "source": {"module": "ingestion", "function": "_ingest_one", "line": 252}, "context": {"request_id": "27f189ac-81a3-4758-8f85-8d6a811eeaa3", "user_id": "s3_76a593", "correlation_id": "ab86c73a-c5d4-403c-9ef4-1f5c274cea80", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal"}
+bash
+python3 aoss.py PUT  "$EP/aries-ops-knowledge-idx/_doc/test-1" doc.json
+python3 aoss.py POST "$EP/aries-ops-knowledge-idx/_doc" doc.json
 
-C:\terraform\aries-terraform-aep-pgsql\envi
+How to rea
