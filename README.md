@@ -1,4 +1,9 @@
-python3 aoss.py GET "$EP/aries-ops-knowledge-idx/_count"
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 5m --format short --filter-pattern "?ingest ?Ingest ?index ?mapping ?ERROR ?WARNING"
+2026-12-15T16:52:17 {"timestamp": "2026-12-15 16:52:17", "level": "INFO", "name": "app.access", "message": "GET /api/v1/knowledge/filename-index/config - 200", "source": {"module": "middleware", "function": "dispatch", "line": 73}, "context": {"request_id": "8ef0ede8-d3cb-4ede-9f3c-b979afee87d9", "user_id": null, "correlation_id": "fc1c865a-a6df-4730-ba6e-7d63641a0215", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal", "extra": {"http": {"method": "GET", "path": "/api/v1/knowledge/filename-index/config", "status_code": 200, "latency_ms": 29.43, "client_ip": "10.203.0.17"}}}
+2026-12-15T16:53:26 {"timestamp": "2026-12-15 16:53:26", "level": "INFO", "name": "app.access", "message": "GET /api/v1/knowledge/filename-index/config - 200", "source": {"module": "middleware", "function": "dispatch", "line": 73}, "context": {"request_id": "03a8216d-3b21-4f8a-89f8-66435c0241b2", "user_id": null, "correlation_id": "fdf21cda-c8c4-4222-af65-84340c737601", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal", "extra": {"http": {"method": "GET", "path": "/api/v1/knowledge/filename-index/config", "status_code": 200, "latency_ms": 10.6, "client_ip": "10.203.0.17"}}}
+2026-12-15T16:53:43 {"timestamp": "2026-12-15 16:53:43", "level": "INFO", "name": "app.helper.search.ingestion", "message": "Ingest: 'aries-kb-test-document-4.json' \u2192 partial (0/2 chunks).", "source": {"module": "ingestion", "function": "_ingest_one", "line": 252}, "context": {"request_id": "27f189ac-81a3-4758-8f85-8d6a811eeaa3", "user_id": "s3_76a593", "correlation_id": "ab86c73a-c5d4-403c-9ef4-1f5c274cea80", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal"}
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>
 
 
-aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 5m --format short --filter-pattern "?ingest ?Ingest ?index ?mapping ?ERROR ?WARNING"
