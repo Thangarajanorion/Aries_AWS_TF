@@ -1,1 +1,1 @@
-curl -s -o /dev/null -w "%{http_code}\n" --max-time 15 https://zwf74280.live.dynatrace.com/api/v2/problems
+aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 15m --format short --filter-pattern "?Retrieve ?knowledge ?JPAYT4GPBD ?AccessDenied ?degrad"
