@@ -1,24 +1,17 @@
-aws opensearchserverless batch-get-collection --region us-east-2 --names aep-demo-aries-kb --query "collectionDetails[].[id,status,collectionEndpoint]" --output table
+nection for Incidents, then run (cmd):
 
-aws opensearchserverless list-security-policies --region us-east-2 --type network --query "securityPolicySummaries[].name" --output table
-aws opensearchserverless list-access-policies --region us-east-2 --type data --query "accessPolicySummaries[].name" --output table
+cmd
+aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 5m --format short --filter-pattern "?opensearch ?OpenSearch ?aoss ?403 ?Forbidden ?AuthorizationException ?permission"
 
+The wording matters. For example, "User does not have permissions for the requested resource" points to a different cause than a bare "403 Forbidden".
 
-aws opensearchserverless get-security-policy --region us-east-2 --type network --name <network policy name> --query "securityPolicyDetail.policy" --output json
+2. Is the OpenSearch IAM policy actually on the backend role in AWS?
 
+Terraform defines it, but let's confirm it's live. You or Guru can run:
 
-aws opensearchserverless list-vpc-endpoints --region us-east-2 --query "vpcEndpointSummaries[].[id,name,status]" --output table
-aws opensearchserverless batch-get-vpc-endpoint --region us-east-2 --ids <vpce id> --query "vpcEndpointDetails[].[id,vpcId,subnetIds,securityGroupIds]" --output json
+cmd
+aws iam list-attached-role-policies --role-name aep-demo-aries-ecs-backend-task-role --query "AttachedPolicies[].PolicyName" --output table
 
+✅ The list sh
 
-aws opensearchserverless get-access-policy --region us-east-2 --type data --name <data policy name> --query "accessPolicyDetail.policy" --output json
-
-
-aws opensearchserverless create-access-policy --region us-east-2 --type data --name aries-backend-access --description "ARIES ECS backend access" --policy '[{"Rules":[{"ResourceType":"collection","Resource":["collection/aep-demo-aries-kb"],"Permission":["aoss:DescribeCollectionItems","aoss:CreateCollectionItems","aoss:UpdateCollectionItems"]},{"ResourceType":"index","Resource":["index/aep-demo-aries-kb/*"],"Permission":["aoss:DescribeIndex","aoss:CreateIndex","aoss:UpdateIndex","aoss:ReadDocument","aoss:WriteDocument"]}],"Principal":["arn:aws:iam::387340471575:role/aep-demo-aries-ecs-backend-task-role"]}]'
-
-
-
-
-
-aws opensearchserverless list-access-policies --region us-east-2 --type data --query "accessPolicySummaries[].name" --output table
-aws opensearchserverless list-security-policies --region us-east-2 --type network --query "securityPolicySummaries[].name" --output table
+https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com
