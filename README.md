@@ -1,3 +1,1 @@
-ARX-7319 alone is not enough to identify a safe remediation. It is not mapped to an approved operational runbook in the available knowledge base.
-
-Please provide the complete error text, the affected service/application and environment, and the UTC timestamp. If it appeared in Dynatrace, include the problem ID or affected entity. With that, I can trace the originating failure and provide a targeted fix.
+aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 10m --format short --filter-pattern "?Retrieve ?retriev ?knowledge ?degrad ?opensearch ?bedrock_kb ?ERROR"
