@@ -1,10 +1,26 @@
-:\terraform\aries-terraform-aep-pgsql\environments\dev>aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 5m --format short --filter-pattern "?ingest ?Ingest ?chunk ?embed ?index ?pipeline ?titan ?ERROR ?WARNING"
-2026-12-15T16:18:04 {"timestamp": "2026-12-15 16:18:04", "level": "INFO", "name": "app.access", "message": "GET /api/v1/knowledge/filename-index/config - 200", "source": {"module": "middleware", "function": "dispatch", "line": 73}, "context": {"request_id": "2d25436a-6b42-4371-a118-ddb622d6c6af", "user_id": null, "correlation_id": "e6b3f2c9-4f5c-40dd-9c41-1be794e80824", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal", "extra": {"http": {"method": "GET", "path": "/api/v1/knowledge/filename-index/config", "status_code": 200, "latency_ms": 14.45, "client_ip": "10.203.0.17"}}}
-2026-12-15T16:18:19 {"timestamp": "2026-12-15 16:18:19", "level": "WARNING", "name": "opensearch", "message": "POST https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com:443/aep-demo-aries-kb-idx/_search [status:400 request:0.146s]", "source": {"module": "base", "function": "log_request_fail", "line": 280}, "context": {"request_id": "c0c7d898-597c-4a46-b593-84d3f38c8246", "user_id": "s3_76a593", "correlation_id": "92e47041-cf34-4692-8df0-5bb6980de47d", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal"}
-2026-12-15T16:18:19 {"timestamp": "2026-12-15 16:18:19", "level": "WARNING", "name": "app.helper.search.ingestion", "message": "Ingest: indexing failed for 'aries-kb-test-document-2.json': RequestError(400, '{\"error\":{\"root_cause\":[{\"type\":\"illegal_argument_exception\",\"reason\":\"Text fields are not optimised for operations that require per-document field data like aggregations and sorting, so these operations are disabled by default. Please use a keyword field instead. Alternatively, set fielddata=true on [id] in order to load field data by uninverting the inverted index. Note that this can use significant memory.\"}],\"type\":\"search_phase_execution_exception\",\"reason\":\"all shards failed\",\"phase\":\"can_match\",\"grouped\":true,\"failed_shards\":[{\"shard\":0,\"index\":\"aep-demo-aries-kb-idx\",\"node\":\"---\",\"reason\":{\"type\":\"illegal_argument_exception\",\"reason\":\"Text fields are not optimised for operations that require per-document field data like aggregations and sorting, so these operations are disabled by default. Please use a keyword field instead. Alternatively, set fielddata=true on [id] in order to load field data by uninverting the inverted index. Note that this can use significant memory.\"}}]},\"status\":400}')", "source": {"module": "ingestion", "function": "_ingest_one", "line": 248}, "context": {"request_id": "c0c7d898-597c-4a46-b593-84d3f38c8246", "user_id": "s3_76a593", "correlation_id": "92e47041-cf34-4692-8df0-5bb6980de47d", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal"}
-2026-12-15T16:19:02 {"timestamp": "2026-12-15 16:19:02", "level": "INFO", "name": "app.access", "message": "GET /api/v1/knowledge/filename-index/config - 200", "source": {"module": "middleware", "function": "dispatch", "line": 73}, "context": {"request_id": "5d099fed-f1af-4fa0-b436-a277fc261ec3", "user_id": null, "correlation_id": "e5adb0ff-64ed-4ab3-93cf-d7fe99f9adf8", "chat_id": null}, "host": "ip-10-203-0-144.us-east-2.compute.internal", "extra": {"http": {"method": "GET", "path": "/api/v1/knowledge/filename-index/config", "status_code": 200, "latency_ms": 15.4, "client_ip": "10.203.0.93"}}}
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>
+In the CloudShell VPC environment (VPC vpc-0bee26f8fe1b724b8, an ARIES subnet, security group sg-0f89944db9f3b678d). Your role is in the collection's data access policy.
 
 
 
+pip3 install --user awscurl >/dev/null 2>&1
+EP=https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com
+
+~/.local/bin/awscurl --service aoss --region us-east-2 -X PUT "$EP/aries-ops-knowledge-idx" \
+  -H "Content-Type: application/json" -d '{
+  "settings": { "index": { "knn": true } },
+  "mappings": {
+    "dynamic_templates": [
+      { "strings_as_text_and_keyword": {
+          "match_mapping_type": "string",
+          "mapping": { "type": "text", "fields": { "keyword": { "type": "keyword", "ignore_above": 512 } } } } }
+    ],
+    "properties": {
+      "id":          { "type": "keyword" },
+      "document_id": { "type": "keyword" },
+      "source_key":  { "type": "keyword" },
+      "file_name":   { "type": "keyword" },
+      "embedding":   { "type": "knn_vector", "dimension": 1024,
+                       "method": { "name": "hnsw", "engine": "faiss", "space_type": "l2" } }
+    }
+  }
+}'
