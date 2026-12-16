@@ -1,31 +1,19 @@
-(two endpoints, both ACTIVE):
+buckets:
 
-bash
-aws opensearchserverless list-vpc-endpoints --region us-east-2 --query "vpcEndpointSummaries[].[id,status]" --output table
+cmd
+aws s3 ls --region us-east-2 | findstr aries
 
-2. Delete the duplicate (the older one, which has no security group):
+2. The current IAM file:
 
-bash
-aws opensearchserverless delete-vpc-endpoint --region us-east-2 --id vpce-0ee8f7d4a41162c00
+cmd
+cd C:\terraform\aries-terraform-aep-pgsql\modules\iam
+type main.tf
 
-3. Wait until it's gone. Run this every minute or two; it usually takes about 5 minutes:
+3. Whether the IAM module already knows the bucket names:
 
-bash
-aws opensearchserverless list-vpc-endpoints --region us-east-2 --query "vpcEndpointSummaries[].[id,status]" --output table
+cmd
+findstr /n /i "bucket" variables.tf
+cd ..\..\environments\dev
+findstr /n /i "bucket" main.tf aep.tfvars
 
-✅ Only vpce-038b1b8c2b1fb17b4 should be left, ACTIVE.
-
-4. Remove it from the network policy:
-
-bash
-VER=$(aws opensearchserverless get-security-policy --region us-east-2 --type network --name aep-demo-aries-net --query "securityPolicyDetail.policyVersion" --output text)
-
-aws opensearchserverless update-security-policy --region us-east-2 --type network --name aep-demo-aries-net --policy-version "$VER" --policy '[{"AllowFromPublic":false,"SourceVPCEs":["vpce-038b1b8c2b1fb17b4"],"SourceServices":["bedrock.amazonaws.com"],"Rules":[{"Resource":["collection/aep-demo-aries-kb"],"ResourceType":"collection"},{"Resource":["collection/aep-demo-aries-kb"],"ResourceType":"dashboard"}]}]' --query "securityPolicyDetail.policy[0].SourceVPCEs"
-
-$ aws opensearchserverless list-vpc-endpoints --region us-east-2 --query "vpcEndpointSummaries[].[id,status]" --output table
---------------------------------------
-|          ListVpcEndpoints          |
-+-------------------------+----------+
-|  vpce-038b1b8c2b1fb17b4 |  ACTIVE  |
-|  vpce-0ee8f7d4a41162c00 |  ACTIVE  |
-+-------------------------+----------+
+What I'
