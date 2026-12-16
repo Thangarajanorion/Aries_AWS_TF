@@ -21,3 +21,4 @@ C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform show -no-color
 Plan: 1 to add, 0 to change, 2 to destroy.
 
 C:\terraform\aries-terraform-a
+terraform apply iam.tfplan
