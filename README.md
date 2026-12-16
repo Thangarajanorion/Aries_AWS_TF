@@ -1,3 +1,3 @@
-$ python3 -c 'import json; print(json.dumps({"id":"test-1","text":"connectivity test","embedding":[0.01]*1024}))' > doc.json
-~ $ python3 aoss.py PUT  "$EP/aries-ops-knowledge-idx/_doc/test-1" doc.json
-400 {"error":{"root_cause":[{"type":"illegal_argument_exception","reason":"Document ID is not supported in create/index operation request"}],"type":"illegal_argument_exception","reason":"Document ID is not supported in create/index operation request"},"status":400}
+aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 3m --format short --filter-pattern "?bedrock ?Bedrock ?knowledge ?AccessDenied ?Timeout ?timed ?agent-runtime ?WARNING ?ERROR"
+
+aws ec2 describe-vpc-endpoints --region us-east-2 --filters Name=vpc-id,Values=vpc-0bee26f8fe1b724b8 --query "VpcEndpoints[].[ServiceName,State]" --output table
