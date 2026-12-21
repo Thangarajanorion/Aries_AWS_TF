@@ -24,13 +24,21 @@ dir C:\terraform\aries-terraform-aep-pgsql\environments\dev\lambda\kb_embed\lamb
 
 
 
-cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
-findstr /n /c:"variable \"permissions_boundary_arn\"" variables.tf
-aws s3 ls s3://aep-demo-aries-incidents-bucket/ --region us-east-2
-findstr /n /c:"hashicorp/aws" /c:"version" versions.tf providers.tf main.tf
+C:\terraform\aries-terraform-aep-pgsql>cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
 
-12/21/2026  08:15 PM             2,704 lambda_function.py
-               1 File(s)          2,704 bytes
-               0 Dir(s)  59,410,186,240 bytes free
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>findstr /n /c:"variable \"permissions_boundary_arn\"" variables.tf
 
-C:\terraform\aries-terraform-aep-pgsql>
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws s3 ls s3://aep-demo-aries-incidents-bucket/ --region us-east-2
+                           PRE gateway-tools/
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>findstr /n /c:"hashicorp/aws" /c:"version" versions.tf providers.tf main.tf
+versions.tf:4:      source  = "hashicorp/aws"
+versions.tf:5:      version = "~> 6.0"
+versions.tf:9:      version = ">= 2.2.0"
+versions.tf:14:      version = "~> 2.4"
+FINDSTR: Cannot open providers.tf
+main.tf:200:  engine_version          = var.db_engine_version
+main.tf:300:  bedrock_guardrail_version = module.bedrock.guardrail_version
+main.tf:337:  existing_guardrail_version = var.existing_guardrail_version
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>
