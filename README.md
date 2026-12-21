@@ -1,4 +1,16 @@
-aws s3 cp s3://aep-demo-aries-knowledge-bucket/approved-files/aries-kb-test-document-4.json - --region us-east-2
-C:\terraform\aries-terraform-aep-pgsql>aws s3 cp s3://aep-demo-aries-knowledge-bucket/approved-files/aries-kb-test-document-4.json - --region us-east-2
-[{"id": "aries-kb-test-document-4.json::0", "parent_id": "aries-kb-test-document-4.json", "doc_id": "aries-kb-test-document-4", "source_key": "ops_knowledge", "title": "ARIES Knowledge Base Test Document", "url": "aries-kb-test-document-4.json", "chunk": 0, "content": "# ARIES Knowledge Base Test Document\n\n**Purpose:** This is a test document for the ARIES knowledge base (Amazon Bedrock with Titan Text Embeddings V2). It is used only to check document ingestion and search. It contains no real AEP data and can be deleted after testing.\n\n**Created:** 14-12-2026\n\n---\n\n## 1. Test incident runbook: error code ARX-7319\n\n**Symptom:** The ARIES test service \"orchid-sync\" stops processing messages and the queue length grows above 500.\n\n**Cause:** The orchid-sync worker loses its connection to the message queue after a network timeout.\n\n**Resolution steps:**\n1. Check the orchid-sync service health on the monitoring dashboard.\n2. Restart the orchid-sync service.\n3. Confirm that the queue length drops below 50 within 10 minutes.\n4. If the error returns within 24 hours, raise a ticket with the \"Blue Falcon\" support team.\n\n## 2. Test escalation contacts\n\n| Level | Team | Response time |\n|---|---|---|\n| Level 1 | ARIES Operations Desk | 15 minutes |\n| Level 2 | Blue Falcon support team | 1 hour |\n| Level 3 | ARIES Platform Engineering | 4 hours |\n\n## 3. Test maintenance window\n\nThe ARIES test environment has a weekly maintenance window every **Sunday from 02:00 to 04:00 IST**. During this window, the orchid-sync service may be unavailable.\n\n## 4. Test FAQ\n\n**Q: What is the codename of the ARIES test release?**\nA: The ARIES test release codename is \"Silver Lantern\".\n\n**Q: How long are test incident records kept?**\nA: Test incident records are kept for 90"}, {"id": "aries-kb-test-document-4.json::1", "parent_id": "aries-kb-test-document-4.json", "doc_id": "aries-kb-test-document-4", "source_key": "ops_knowledge", "title": "ARIES Knowledge Base Test Document", "url": "aries-kb-test-document-4.json", "chunk": 1, "content": "**Q: What is the codename of the ARIES test release?**\nA: The ARIES test release codename is \"Silver Lantern\".\n\n**Q: How long are test incident records kept?**\nA: Test incident records are kept for 90 days, then deleted automatically."}]
-C:\terraform\aries-terraform-aep-pgsql>
+cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
+findstr /n /c:"variable \"permissions_boundary_arn\"" variables.tf
+aws s3 ls s3://aep-demo-aries-incidents-bucket/ --region us-east-2
+findstr /n /c:"hashicorp/aws" /c:"version" versions.tf providers.tf main.tf
+
+
+environments\dev\osi_pipeline.tf
+environments\dev\lambda\kb_embed\lambda_function.py
+
+terraform init -upgrade
+terraform validate
+terraform plan -var-file=aep.tfvars -target=aws_osis_pipeline.knowledge -target=aws_osis_pipeline.incidents -out=osi.tfplan
+terraform show -no-color osi.tfplan | findstr /c:"will be" /c:"must be replaced" /c:"Plan:"
+
+aws osis stop-pipeline --pipeline-name aep-demo-aries-knowledge --region us-east-2
+aws osis stop-pipeline --pipeline-name aep-demo-aries-incidents --region us-east-2
