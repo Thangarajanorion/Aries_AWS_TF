@@ -17,4 +17,15 @@ aws osis stop-pipeline --pipeline-name aep-demo-aries-incidents --region us-east
 
 
 
-findstr /n /i "permissions_boundary" main.tf variables.tf aep.tfvars
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>findstr /n /i "permissions_boundary" main.tf variables.tf aep.tfvars
+main.tf:76:  permissions_boundary_arn = var.iam_permissions_boundary_arn
+main.tf:95:  permissions_boundary_arn = var.iam_permissions_boundary_arn
+main.tf:369:  permissions_boundary_arn = var.iam_permissions_boundary_arn
+main.tf:422:  permissions_boundary_arn = var.iam_permissions_boundary_arn
+main.tf:450:  permissions_boundary_arn = var.iam_permissions_boundary_arn
+main.tf:492:  permissions_boundary_arn = var.iam_permissions_boundary_arn
+variables.tf:332:variable "iam_permissions_boundary_arn" {
+aep.tfvars:71:iam_permissions_boundary_arn = "arn:aws:iam::387340471575:policy/AEPCloudBoundary"
+
+C:\terraform\aries-terraform-aep-pgsql\environments\dev
