@@ -1,14 +1,11 @@
-$ ./guru_create_osi_pipelines.sh
-Security group: sg-0c7143f75f361d726
-== Validating
-true
-true
-== Creating aep-demo-aries-knowledge
-aep-demo-aries-knowledge        CREATING
-== Creating aep-demo-aries-incidents
-aep-demo-aries-incidents        CREATING
-== Data access for the pipeline role
-aries-osi-pipeline
-== Done. Pipelines take about 10-15 minutes to become ACTIVE:
 aws osis list-pipelines --query "Pipelines[].[PipelineName,Status]" --output table
-~ $
+
+aws osis get-pipeline --pipeline-name aep-demo-aries-knowledge --query "Pipeline.[Status,StatusReason.Description]" --output text
+
+
+aws logs tail /aws/vendedlogs/OpenSearchIngestion/aep-demo-aries --region us-east-2 --since 15m --format short
+
+aws logs tail /aws/lambda/aep-demo-aries-kb-embed --region us-east-2 --since 15m --format short
+
+
+python3 aoss.py GET "$EP/aries-ops-knowledge-idx/_count"
