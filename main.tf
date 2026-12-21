@@ -1,31 +1,81 @@
-copy /Y "%USERPROFILE%\Downloads\cost_export_bucket.tf" C:\terraform\aries-terraform-aep-pgsql\environments\dev\cost_export_bucket.tf
-copy /Y "%USERPROFILE%\Downloads\backend_s3.tf" C:\terraform\aries-terraform-aep-pgsql\modules\iam\backend_s3.tf
+ # module.iam.aws_iam_role_policy.backend_s3 will be updated in-place
+  ~ resource "aws_iam_role_policy" "backend_s3" {
+        id          = "aep-demo-aries-ecs-backend-task-role:aep-demo-aries-backend-s3"
+        name        = "aep-demo-aries-backend-s3"
+      ~ policy      = jsonencode(
+          ~ {
+              ~ Statement = [
+                    # (1 unchanged element hidden)
+                    {
+                        Action   = [
+                            "s3:GetObject",
+                            "s3:PutObject",
+                            "s3:DeleteObject",
+                            "s3:AbortMultipartUpload",
+                            "s3:ListMultipartUploadParts",
+                        ]
+                        Effect   = "Allow"
+                        Resource = [
+                            "arn:aws:s3:::aep-demo-aries-knowledge-bucket/*",
+                            "arn:aws:s3:::aep-demo-aries-incidents-bucket/*",
+                        ]
+                        Sid      = "ReadWriteAriesObjects"
+                    },
+                  + {
+                      + Action   = [
+                          + "s3:ListBucket",
+                          + "s3:GetBucketLocation",
+                          + "s3:GetObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "arn:aws:s3:::aep-demo-aries-cost-export",
+                          + "arn:aws:s3:::aep-demo-aries-cost-export/*",
+                        ]
+                      + Sid      = "ReadCostExport"
+                    },
+                    {
+                        Action   = [
+                            "s3:ListAllMyBuckets",
+                        ]
+                        Effect   = "Allow"
+                        Resource = "*"
+                        Sid      = "ListAllBucketNames"
+                    },
+                ]
+                # (1 unchanged attribute hidden)
+            }
+        )
+        # (2 unchanged attributes hidden)
+    }
 
+Plan: 4 to add, 1 to change, 0 to destroy.
 
-cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
-findstr /n /c:"variable \"tags\"" variables.tf
+Changes to Outputs:
+  + cost_export_bucket        = "aep-demo-aries-cost-export"
+╷
+│ Warning: Resource targeting is in effect
+│
+│ You are creating a plan with the -target option, which means that the result of this plan may not represent all of
+│ the changes requested by the current configuration.
+│
+│ The -target option is not for routine use, and is provided only for exceptional situations such as recovering from
+│ errors or mistakes, or when Terraform specifically suggests to use it as part of an error message.
+╵
 
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+Saved the plan to: cost.tfplan
 
-terraform validate
-terraform plan -var-file=aep.tfvars -target=aws_s3_bucket.cost_export -target=aws_s3_bucket_ownership_controls.cost_export -target=aws_s3_bucket_server_side_encryption_configuration.cost_export -target=aws_s3_bucket_policy.cost_export -target=module.iam -out=cost.tfplan
-terraform show -no-color cost.tfplan | findstr /c:"will be" /c:"must be replaced" /c:"Plan:"
+To perform exactly these actions, run the following command to apply:
+    terraform apply "cost.tfplan"
 
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>terraform show -no-color cost.tfplan | findstr /c:"will be" /c:"must be replaced" /c:"Plan:"
+  # aws_s3_bucket.cost_export will be created
+  # aws_s3_bucket_ownership_controls.cost_export will be created
+  # aws_s3_bucket_policy.cost_export will be created
+  # aws_s3_bucket_server_side_encryption_configuration.cost_export will be created
+  # module.iam.aws_iam_role_policy.backend_s3 will be updated in-place
+Plan: 4 to add, 1 to change, 0 to destroy.
 
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>set AWS_CA_BUNDLE=C:\terraform\corp-ca-bundle.pem
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws bcm-data-exports list-exports --region us-east-1
-
-aws: [ERROR]: An error occurred (AccessDeniedException) when calling the ListExports operation: User: arn:aws:sts::387340471575:assumed-role/AWSReservedSSO_AWS_Sandbox_Developers_4832c9e0b37fe194/s409387@corp.aepsc.com is not authorized to perform: bcm-data-exports:ListExports on resource: arn:aws:bcm-data-exports:us-east-1:387340471575:/ListExports because no identity-based policy allows the bcm-data-exports:ListExports action
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>copy /Y "%USERPROFILE%\Downloads\cost_export_bucket.tf" C:\terraform\aries-terraform-aep-pgsql\environments\dev\cost_export_bucket.tf
-        1 file(s) copied.
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>copy /Y "%USERPROFILE%\Downloads\backend_s3.tf" C:\terraform\aries-terraform-aep-pgsql\modules\iam\backend_s3.tf
-        1 file(s) copied.
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>findstr /n /c:"variable \"tags\"" variables.tf
-29:variable "tags" {
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>
+C:\terraform\aries-terraform-aep-pgsql\e
