@@ -17,3 +17,24 @@ python3 aoss.py POST "$EP/aries-ops-knowledge-idx/_doc" doc.json
 
 
 python3 aoss.py DELETE "$EP/aries-ops-knowledge-idx/_doc/<the _id from B>"
+
+
+
+cat > aoss.py <<'EOF'
+import sys, hashlib, urllib.request, urllib.error, boto3
+from botocore.auth import SigV4Auth
+from botocore.awsrequest import AWSRequest
+method, url = sys.argv[1], sys.argv[2]
+body = open(sys.argv[3], "rb").read() if len(sys.argv) > 3 else b""
+headers = {"Content-Type": "application/json",
+           "x-amz-content-sha256": hashlib.sha256(body).hexdigest()}
+req = AWSRequest(method=method, url=url, data=body, headers=headers)
+SigV4Auth(boto3.Session().get_credentials(), "aoss", "us-east-2").add_auth(req)
+r = urllib.request.Request(url, data=body or None, headers=dict(req.headers), method=method)
+try:
+    print(urllib.request.urlopen(r, timeout=20).read().decode())
+except urllib.error.HTTPError as e:
+    print(e.code, e.read().decode())
+EOF
+EP=https://0r09ws8b3k6na7y663cj.us-east-2.aoss.amazonaws.com
+python3 aoss.py GET "$EP/aries-ops-knowledge-idx/_count"
