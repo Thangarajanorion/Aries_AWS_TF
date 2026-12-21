@@ -24,21 +24,10 @@ dir C:\terraform\aries-terraform-aep-pgsql\environments\dev\lambda\kb_embed\lamb
 
 
 
-C:\terraform\aries-terraform-aep-pgsql>dir C:\terraform\aries-terraform-aep-pgsql\environments\dev\osi_pipeline.tf
- Volume in drive C is Windows
- Volume Serial Number is DA40-4688
-
- Directory of C:\terraform\aries-terraform-aep-pgsql\environments\dev
-
-12/21/2026  08:15 PM            12,269 osi_pipeline.tf
-               1 File(s)         12,269 bytes
-               0 Dir(s)  59,419,037,696 bytes free
-
-C:\terraform\aries-terraform-aep-pgsql>dir C:\terraform\aries-terraform-aep-pgsql\environments\dev\lambda\kb_embed\lambda_function.py
- Volume in drive C is Windows
- Volume Serial Number is DA40-4688
-
- Directory of C:\terraform\aries-terraform-aep-pgsql\environments\dev\lambda\kb_embed
+cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
+findstr /n /c:"variable \"permissions_boundary_arn\"" variables.tf
+aws s3 ls s3://aep-demo-aries-incidents-bucket/ --region us-east-2
+findstr /n /c:"hashicorp/aws" /c:"version" versions.tf providers.tf main.tf
 
 12/21/2026  08:15 PM             2,704 lambda_function.py
                1 File(s)          2,704 bytes
