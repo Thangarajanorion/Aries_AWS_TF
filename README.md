@@ -1,15 +1,14 @@
-aws iam get-role --role-name AWSServiceRoleForAmazonOpenSearchIngestionService --query "Role.{arn:Arn,created:CreateDate,trust:AssumeRolePolicyDocument.Statement[0].Principal.Service}" --output json.
-
-
-./guru_create_osi_pipelines.sh
-
-
-$ aws iam get-role --role-name AWSServiceRoleForAmazonOpenSearchIngestionService --query "Role.{arn:Arn,created:CreateDate,trust:AssumeRolePolicyDocument.Statement[0].Principal.Service}" --output json
-{
-    "arn": "arn:aws:iam::387340471575:role/aws-service-role/osis.amazonaws.com/AWSServiceRoleForAmazonOpenSearchIngestionService",
-    "created": "2026-12-21T16:38:06+00:00",
-    "trust": "osis.amazonaws.com"
-}
-
-
+$ ./guru_create_osi_pipelines.sh
+Security group: sg-0c7143f75f361d726
+== Validating
+true
+true
+== Creating aep-demo-aries-knowledge
+aep-demo-aries-knowledge        CREATING
+== Creating aep-demo-aries-incidents
+aep-demo-aries-incidents        CREATING
+== Data access for the pipeline role
+aries-osi-pipeline
+== Done. Pipelines take about 10-15 minutes to become ACTIVE:
 aws osis list-pipelines --query "Pipelines[].[PipelineName,Status]" --output table
+~ $
