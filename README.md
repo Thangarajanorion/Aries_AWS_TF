@@ -9,3 +9,7 @@ aws logs tail /aws/lambda/aep-demo-aries-kb-embed --region us-east-2 --since 15m
 
 
 python3 aoss.py GET "$EP/aries-ops-knowledge-idx/_count"
+
+
+aws osis stop-pipeline --pipeline-name aep-demo-aries-knowledge
+aws osis stop-pipeline --pipeline-name aep-demo-aries-incidents
