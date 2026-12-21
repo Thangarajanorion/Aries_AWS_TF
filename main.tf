@@ -1,1 +1,3 @@
-Fill in the OpsCost page (bucket aep-demo-aries-cost-export, object-key prefix report/aries-cost-usage-export, export prefix report/aries-cost-usage-export/data, Parquet, USD/USD/1) → Save → Test Connection
+Test ConnectionTests the last saved settings (read-only). Save first to check new changes.
+Storage
+[s3] Unreachable, not found, or access denied (read-level check)
