@@ -17,27 +17,4 @@ aws osis stop-pipeline --pipeline-name aep-demo-aries-incidents --region us-east
 
 
 
-erraform {
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 6.0"
-    }
-    opensearch = {
-      source  = "opensearch-project/opensearch"
-      version = ">= 2.2.0"
-    }
-    # ADDED - required to zip the retention Lambda source
-    archive = {
-      source  = "hashicorp/archive"
-      version = "~> 2.4"
-    }
-  }
-}
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>findstr /n /c:"variable \"permissions_boundary_arn\"" variables.tf
-
-C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws s3 ls s3://aep-demo-aries-incidents-bucket/ --region us-east-2
-                           PRE gateway-tools/
-
-C:\terraform\aries-terraform-aep-
+findstr /n /i "permissions_boundary" main.tf variables.tf aep.tfvars
