@@ -17,5 +17,7 @@ aws osis stop-pipeline --pipeline-name aep-demo-aries-incidents --region us-east
 
 
 
-
-copy /Y "%USERPROFILE%\Downloads\osi_pipeline.tf" C:\terraform\aries-terraform-aep-pgsql\environments\dev\osi_pipeline.tf
+cd C:\terraform\aries-terraform-aep-pgsql\environments\dev
+terraform validate
+terraform plan -var-file=aep.tfvars -target=aws_osis_pipeline.knowledge -target=aws_osis_pipeline.incidents -out=osi.tfplan
+terraform show -no-color osi.tfplan | findstr /c:"will be" /c:"must be replaced" /c:"Plan:"
