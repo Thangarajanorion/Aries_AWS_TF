@@ -10,3 +10,6 @@ $ aws iam get-role --role-name AWSServiceRoleForAmazonOpenSearchIngestionService
     "created": "2026-12-21T16:38:06+00:00",
     "trust": "osis.amazonaws.com"
 }
+
+
+aws osis list-pipelines --query "Pipelines[].[PipelineName,Status]" --output table
