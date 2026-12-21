@@ -17,13 +17,27 @@ aws osis stop-pipeline --pipeline-name aep-demo-aries-incidents --region us-east
 
 
 
-powershell -command "Expand-Archive -Path \"$env:USERPROFILE\Downloads\aries-osi-pipeline.zip\" -DestinationPath 'C:\terraform\aries-terraform-aep-pgsql\environments\dev' -Force"
+erraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+    opensearch = {
+      source  = "opensearch-project/opensearch"
+      version = ">= 2.2.0"
+    }
+    # ADDED - required to zip the retention Lambda source
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.4"
+    }
+  }
+}
 
-dir C:\terraform\aries-terraform-aep-pgsql\environments\dev\osi_pipeline.tf
-dir C:\terraform\aries-terraform-aep-pgsql\environments\dev\lambda\kb_embed\lambda_function.py
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>findstr /n /c:"variable \"permissions_boundary_arn\"" variables.tf
 
+C:\terraform\aries-terraform-aep-pgsql\environments\dev>aws s3 ls s3://aep-demo-aries-incidents-bucket/ --region us-east-2
+                           PRE gateway-tools/
 
-type versions.tf
-
-findstr /n /c:"variable \"permissions_boundary_arn\"" variables.tf
-aws s3 ls s3://aep-demo-aries-incidents-bucket/ --region us-east-2
+C:\terraform\aries-terraform-aep-
