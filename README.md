@@ -14,3 +14,10 @@ terraform show -no-color osi.tfplan | findstr /c:"will be" /c:"must be replaced"
 
 aws osis stop-pipeline --pipeline-name aep-demo-aries-knowledge --region us-east-2
 aws osis stop-pipeline --pipeline-name aep-demo-aries-incidents --region us-east-2
+
+
+
+powershell -command "Expand-Archive -Path \"$env:USERPROFILE\Downloads\aries-osi-pipeline.zip\" -DestinationPath 'C:\terraform\aries-terraform-aep-pgsql\environments\dev' -Force"
+
+dir C:\terraform\aries-terraform-aep-pgsql\environments\dev\osi_pipeline.tf
+dir C:\terraform\aries-terraform-aep-pgsql\environments\dev\lambda\kb_embed\lambda_function.py
