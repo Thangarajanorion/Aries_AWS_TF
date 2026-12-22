@@ -1,3 +1,1 @@
-aws logs describe-log-groups --region us-east-2 --query "logGroups[?contains(logGroupName,'aries')].logGroupName" --output table
-
-aws logs tail <backend-log-group> --region us-east-2 --since 10m --format short --filter-pattern "?timeout ?Timeout ?timed ?cost ?focus ?s3"
+What is the need for going directly out to the cloud instance of Dynatrace versus going to the AEP on prem instance of Dynatrace?
