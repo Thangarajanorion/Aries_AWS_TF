@@ -1,1 +1,6 @@
-What is the need for going directly out to the cloud instance of Dynatrace versus going to the AEP on prem instance of Dynatrace?
+We're connecting to the Dynatrace cloud instance because that's the Dynatrace URL (zwf74280.live.dynatrace.com) and API token we were given for the ARIES integration. ARIES only needs read-only API access (problems, entities, metrics, events), so there's no specific requirement for the cloud instance.
+
+Sunil, Damien (in CC): could you please confirm whether we should use the cloud instance or the AEP on-prem Dynatrace for ARIES?
+
+
+aws ec2 describe-route-tables --region us-east-2 --filters Name=association.subnet-id,Values=subnet-0ead5c457a155d8c1 --query "RouteTables[].Routes[?DestinationCidrBlock=='0.0.0.0/0'].[TransitGatewayId,NatGatewayId,GatewayId]" --output text
