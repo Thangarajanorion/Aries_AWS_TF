@@ -4,3 +4,5 @@ Sunil, Damien (in CC): could you please confirm whether we should use the cloud 
 
 
 aws ec2 describe-route-tables --region us-east-2 --filters Name=association.subnet-id,Values=subnet-0ead5c457a155d8c1 --query "RouteTables[].Routes[?DestinationCidrBlock=='0.0.0.0/0'].[TransitGatewayId,NatGatewayId,GatewayId]" --output text
+
+aws ec2 describe-route-tables --region us-east-2 --filters Name=vpc-id,Values=vpc-0bee26f8fe1b724b8 --query "RouteTables[].{Table:RouteTableId,Main:Associations[0].Main,Subnets:Associations[].SubnetId,Routes:Routes[].[DestinationCidrBlock,DestinationPrefixListId,TransitGatewayId,NatGatewayId,GatewayId,VpcEndpointId]}" --output json
