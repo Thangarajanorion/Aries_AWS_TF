@@ -1,1 +1,3 @@
-Thanks for sharing the token, when I tested this token on Aries, getting request timed out and getting access denied error. W eneed to make sure that connectivity from Aries (AWS cloud to Dynatrace is blocking the connection.
+Thanks for sharing the token. When I tested it in ARIES, the request timed out. We've checked, and the cause is network connectivity: the connection from ARIES (AWS cloud) to Dynatrace is being blocked by the firewall, so the request never reaches Dynatrace. This is not an issue with the token. I've raised it with Guru and the AEP team to open the connection. Once it's open, I'll test the token again and confirm.
+
+One more thing: for ARIES to work fully, the token needs these read-only scopes: problems.read, entities.read, metrics.read, events.read. Could you check whether the token has all four?
