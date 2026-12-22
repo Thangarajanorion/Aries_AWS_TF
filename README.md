@@ -1,4 +1,3 @@
-aws bcm-data-exports list-exports --region us-east-1 --query "Exports[].[ExportName,ExportStatus.StatusCode]" --output table
-
-
-Hi Guru, could you please create the AWS cost export for ARIES OpsCost? Billing → Data Exports → Create: type FOCUS 1.0 (with AWS columns), name aries-cost-usage-export, existing bucket aep-demo-aries-cost-export, prefix report, Parquet, overwrite. The bucket policy already allows the export service to write. If the console offers to update the bucket policy, please don't, and let me know instead. Thanks!
+$ curl -s -o /dev/null -m 10 -w "HTTP %{http_code} in %{time_total}s\n" https://zwf74280.live.dynatrace.com/api/v2/problems || echo "BLOCKED - no connection"
+HTTP 000 in 10.002578s
+BLOCKED - no connection
