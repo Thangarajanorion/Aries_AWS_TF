@@ -1,3 +1,4 @@
-Thanks for sharing the token. When I tested it in ARIES, the request timed out. We've checked, and the cause is network connectivity: the connection from ARIES (AWS cloud) to Dynatrace is being blocked by the firewall, so the request never reaches Dynatrace. This is not an issue with the token. I've raised it with Guru and the AEP team to open the connection. Once it's open, I'll test the token again and confirm.
+curl -s -o /dev/null -m 10 -w "HTTP %{http_code} in %{time_total}s\n" https://zwf74280.live.dynatrace.com/api/v2/problems || echo "BLOCKED - no connection"
 
-One more thing: for ARIES to work fully, the token needs these read-only scopes: problems.read, entities.read, metrics.read, events.read. Could you check whether the token has all four?
+
+nslookup zwf74280.live.dynatrace.com
