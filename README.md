@@ -1,15 +1,7 @@
-aws logs describe-log-groups --region us-east-2 --query "logGroups[].[logGroupName,retentionInDays]" --output table
+$end = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds(); $start = $end - 3600
+$q = aws logs start-query --region us-east-2 --log-group-name /ecs/aep-demo-aries-backend --start-time $start --end-time $end --query-string "fields @timestamp, @message | filter @message like /ERROR/ | stats count() by bin(10m)" --query queryId --output text
+Start-Sleep 5; aws logs get-query-results --region us-east-2 --query-id $q --output table
 
 
-aws iam get-role-policy --role-name aep-demo-aries-ecs-backend-task-role --policy-name aep-demo-aries-backend-cloudwatch-read --query "PolicyDocument.Statement[].Sid" --output table
-
-
-for /f %i in ('powershell -command "[int][double]::Parse((Get-Date -UFormat %%s))"') do set NOW=%i
-set /a START=%NOW%-3600
-aws logs start-query --region us-east-2 --log-group-name /ecs/aep-demo-aries-backend --start-time %START% --end-time %NOW% --query-string "fields @timestamp, @message | filter @message like /ERROR|WARNING/ | stats count() by bin(10m)" --query queryId --output text
-
-
-aws logs get-query-results --region us-east-2 --query-id <query ID> --output table
-
-
-aws logs tail /ecs/aep-demo-aries-backend --region us-east-2 --since 2h --format short --filter-pattern "?cw_ ?xray_ ?dynatrace_ ?AccessDenied"
+aws logs tail /aws/lambda/aep-demo-aries-kb-embed --region us-east-2 --since 24h --format short
+aws osis list-pipelines --region us-east-2 --query "Pipelines[].[PipelineName,Status]" --output table
