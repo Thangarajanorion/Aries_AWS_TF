@@ -1,53 +1,15 @@
-Storage Backend
+Several of the values on that screen are defaults or examples for Azure and need changing. Fill it in like this:
 
-Where the FOCUS cost export is read from — Azure Blob, AWS S3, or Google Cloud (BigQuery export).
+Field	Value	Why
+Storage Provider	AWS S3	✅ already right
+S3 Bucket	aep-demo-aries-cost-export	✅ already right
+Object-Key Prefix	report	The prefix the AWS export writes to
+Export Prefix	aries-cost-usage-export/data	The folder under report/ that holds the data files
+Export Format	Parquet (.parquet)	✅ matches the export
+Resource Group Filter	empty (delete rg-prod-ai, rg-prod-core if they're actually filled in)	Resource groups are an Azure concept. With a value, everything could be filtered out → $0
+Source Currency	USD	AWS bills in USD, not INR
+Target Currency	USD	
+Conversion Rate	1	USD → USD. The current 0.01183 is an INR rate and would shrink every amount
+Data Path	leave the default (data/focus)	Local reference only, not used for S3
 
-Storage Provider
-
-AWS S3
-S3 Bucket
-aep-demo-aries-cost-export
-Object-Key Prefix (under bucket)
-Treated as a prefix under the S3 bucket above.
-
-cost-exports
-Export File Location
-
-Path and filename of the FOCUS export under the month folder.
-
-Export Prefix
-Folder prefix; the month-folder (YYYYMM01-YYYYMMDD) is appended automatically.
-
-exports/focus
-Export Format
-Format of the export files; chunk filenames are discovered automatically.
-
-
-Parquet (.parquet)
-Resource Group Filter
-Comma-separated resource group names to include; leave blank to include all.
-
-rg-prod-ai, rg-prod-core
-Currency & Data Path
-
-Currency conversion used when displaying cost analytics.
-
-Source Currency
-
-INR
-Target Currency
-
-USD
-Conversion Rate
-0.01183
-Data Path
-Optional local/relative path reference for the import.
-
-data/focus
-Unsaved changes
-
-Discard
-
-Save Changes
-
-Test ConnectionTests the last saved settings (read-only). Save first to check new changes.
+Then Save Changes → Test Connection → open the cost page in Month view.
