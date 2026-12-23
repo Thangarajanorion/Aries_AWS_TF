@@ -1,7 +1,18 @@
-Hi,
+Aries is a cloud based application which is on AWS.
 
-We're connecting to the Dynatrace cloud instance because that's the Dynatrace URL (zwf74280.live.dynatrace.com) and API token we were given for the ARIES integration. ARIES only needs read-only API access (problems, entities, metrics, events), so there's no specific requirement for the cloud instance.
+We are not sure to whom to reach out for the APIM team, could you pls help us the or redirect to them?
 
-We've confirmed the connection is blocked within the AEP network. The ARIES subnets route all outbound traffic through the AEP Transit Gateway (tgw-02ac34f9cf5cc3667), and the connection to Dynatrace times out from the ARIES VPC, while it works from an AEP laptop.
+From: Krishna Nadella (C) <knadella@aep.com> 
+Sent: Wednesday, December 23, 2026 6:44 PM
+To: Sheila E Kuruvilla (C) <skuruvilla@aep.com>; Muhammad Raza <mraza@aep.com>; Jim Ray <jray1@aep.com>; Shivanna H Rao (C) <shrao@aep.com>; James W Doto <jdoto@aep.com>; Mike Lehky <mwlehky@aep.com>
+Cc: Christy Elias (C) <celias@aep.com>
+Subject: RE: Service Now Access for Orion- ARIES 
 
-Sunil, Damien: could you please confirm whether we should use the cloud instance or the AEP on-prem Dynatrace for ARIES? If on-prem is preferred, please share the on-prem URL and an API token from that instance, and I'll update the firewall request accordingly.
+Hi Sheila,
+
+Thanks for reaching out. Could you please confirm whether Aries is an on-premises tool or a cloud-based application?
+
+As per our integration requirements, all inbound and outbound API calls need to go through APIM. Have you had a chance to connect with the APIM team to discuss this
+
+Thanks,
+Krishna
